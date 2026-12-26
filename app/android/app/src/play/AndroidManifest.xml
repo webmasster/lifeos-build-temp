@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Play flavor: Google Play Billing permission is added by
+         the Play Billing library manifest when it is integrated
+         (playImplementation only). No Bazaar/Myket billing
+         permission or package visibility ships in this artifact.
+         Purchases report not_configured until then. -->
+</manifest>

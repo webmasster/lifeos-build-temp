@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget picker label + description (Track A3). -->
+    <string name="garden_widget_name">باغ زنده</string>
+    <string name="garden_widget_description">کارهای باقی‌ماندهٔ امروز، آبیاری عادت‌ها و شروع تمرکز</string>
+</resources>

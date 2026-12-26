@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon foreground: the generated sprout subject fills
+     78% of its 432px canvas height, so inset it 13% per side to
+     land inside the 61% adaptive safe zone (no mask cropping). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_foreground"
+    android:inset="13%" />

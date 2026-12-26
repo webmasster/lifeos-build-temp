@@ -1,0 +1,224 @@
+name: personal_life_os
+description: "Personal Life OS — local-first life management (Phase 3: central coach)."
+publish_to: 'none' # Private package; never publish to pub.dev.
+version: 1.0.0+12
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_localizations:
+    sdk: flutter
+
+  # State management (Riverpod) + local persistence (Drift/SQLite,
+  # SharedPreferences) + Jalali calendar.
+  # NOTE: Flutter 3.35.7 ships Dart 3.9.2; drift >= 2.32 needs Dart >= 3.10
+  # (and sqlite3 3.x), so drift/drift_dev are pinned to the newest
+  # 3.9-compatible set: 2.31.0.
+  # Phase 1.2: drift_flutter is deliberately NOT a dependency. It pulls
+  # in sqlite3_flutter_libs, which defines the same Android/iOS plugin
+  # class (eu.simonbinder.sqlite3_flutter_libs.Sqlite3FlutterLibsPlugin)
+  # as sqlcipher_flutter_libs — depending on both breaks the build and
+  # could silently ship the plaintext library. The conditional opener
+  # in lib/data/database/database_opener*.dart replaces driftDatabase():
+  # native = SQLCipher via package:sqlite3 (direct dependency below),
+  # web preview = drift's WasmDatabase (unencrypted, preview only).
+  flutter_riverpod: ^2.6.1
+  drift: 2.31.0
+  sqlite3: ^2.9.4
+  shared_preferences: ^2.5.3
+  shamsi_date: ^1.1.1
+  # Local notifications (Android/Windows). On web the service is a
+  # no-op; scheduling is still recorded in the local database.
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.1
+  # Phase 1 data safety: SQLCipher-backed SQLite, Keystore-backed key
+  # storage, encrypted backup files, and SAF/share-sheet file flows.
+  # Versions are the newest set resolved against Dart 3.9.2.
+  sqlcipher_flutter_libs: ^0.6.8
+  flutter_secure_storage: ^10.3.4
+  cryptography: ^2.9.0
+  file_picker: ^11.0.3
+  share_plus: ^12.0.2
+  path_provider: ^2.1.5
+  # Track A2 whole-app lock (optional, default off): biometric
+  # unlock. local_auth_android is a direct dependency only for
+  # the Persian AndroidAuthMessages; the endorsed implementation
+  # would arrive transitively either way. Android needs
+  # FlutterFragmentActivity + USE_BIOMETRIC + AppCompat theme
+  # (see MainActivity.kt / AndroidManifest.xml / styles.xml).
+  local_auth: ^3.0.1
+  local_auth_android: ^2.0.8
+  # Voice planning («برنامه‌ریزی با صدا»): on-device / platform
+  # speech recognition (Android SpeechRecognizer, fa-IR) with
+  # partial results. Recognition is done by the device's speech
+  # service (usually Google's, which may process audio on its
+  # servers depending on device settings) — the app only receives
+  # the transcript, keeps it in memory, and saves nothing until
+  # the user confirms the parsed plan. See PRIVACY.md and
+  # lib/features/voice_plan/speech_service.dart. Android needs
+  # RECORD_AUDIO + a RecognitionService <queries> entry (see
+  # AndroidManifest.xml). A typed/pasted-text fallback covers
+  # devices without a recognizer or a denied permission.
+  speech_to_text: ^7.0.0
+  # Optional Google account + Drive appDataFolder backup
+  # (owner order 2026-12-15; research/setup in GOOGLE-SETUP.md).
+  # google_sign_in 7.2 = Android Credential Manager, auth and
+  # Drive authorization separate; http talks to Drive REST v3
+  # directly (no heavyweight googleapis client). Inert until the
+  # owner supplies the Web OAuth client ID — the card then shows
+  # an honest «نیازمند تنظیم» and local backup keeps working.
+  google_sign_in: ^7.2.0
+  http: ^1.7.0
+  # Character tutorial voice: platform TTS, fa-IR checked for
+  # availability first (many devices ship no Persian voice;
+  # then dialogue stays text-only, honestly). Android needs a
+  # TTS_SERVICE <queries> entry (see AndroidManifest.xml).
+  flutter_tts: ^4.2.3
+  # Profile avatar (owner order 2026-12-15): camera/gallery
+  # pick via the system picker/camera intent (no storage or
+  # camera permission needed on Android), then in-app
+  # circular crop; `image` is the pure-Dart JPEG encoder for
+  # the stored 512×512 avatar (see profile_identity.dart).
+  image_picker: ^1.2.2
+  image: ^4.13.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+  # Code generation for Drift (run: dart run build_runner build).
+  # build_runner 2.15.1 is the newest release supporting Dart 3.9.
+  drift_dev: 2.31.0
+  build_runner: 2.15.1
+
+flutter:
+  uses-material-design: true
+
+  # Track C slimming (2026-12-12): v4-diorama-light/dark.webp are
+  # NOT bundled — zero references in lib/ or test/ (grep-verified;
+  # plant_stage_2-4 are reached via 'plant_stage_$number.webp').
+  # garden/celebration_bloom.webp was re-bundled by the garden
+  # level/badges feature (newly-earned badge celebration in
+  # garden_growth_widgets.dart), and garden/watering_can.webp is
+  # bundled again for the v3 thirsty-plant affordance
+  # (garden_plant_art.dart).
+  # See SIZE-REPORT.md at repo root.
+  assets:
+    # Living Garden living backgrounds (DESIGN_SYSTEM.md sections 6/10):
+    # generated sources post-processed by tool/process_garden_backgrounds.py
+    # — 1080x1920, pre-blurred (sigma ~40), luminance-capped/floored so
+    # glass contrast holds on the worst pixel, each < 150 KB.
+    - assets/images/garden/bg_dawn.webp
+    - assets/images/garden/bg_day.webp
+    - assets/images/garden/bg_dusk.webp
+    - assets/images/garden/bg_night.webp
+    # Living Garden Step 4 assets (DESIGN_SYSTEM.md section 10):
+    # generated sheets in assets/images/garden/raw/ (NOT bundled),
+    # sliced/chroma-keyed by tool/process_garden_assets.py, each
+    # WebP < 150 KB. Listed individually so raw/ never ships.
+    - assets/images/garden/plant_stage_1.webp
+    - assets/images/garden/plant_stage_2.webp
+    - assets/images/garden/plant_stage_3.webp
+    - assets/images/garden/plant_stage_4.webp
+    - assets/images/garden/plant_stage_5.webp
+    - assets/images/garden/plant_thirsty.webp
+    - assets/images/garden/watering_can.webp
+    - assets/images/garden/empty_pot.webp
+    - assets/images/garden/celebration_bloom.webp
+    - assets/images/garden/diorama_island.webp
+    - assets/images/garden/hero_goal.webp
+    - assets/images/garden/hero_quit.webp
+    - assets/images/garden/hero_learning.webp
+    - assets/images/garden/hero_fitness.webp
+    - assets/images/garden/hero_focus.webp
+    - assets/images/garden/hero_coach.webp
+    - assets/images/garden/hero_tasks.webp
+    - assets/images/garden/hero_calendar.webp
+    # onboarding_1_garden.webp NOT bundled: byte-identical to
+    # diorama_island.webp above (md5-verified); onboarding points
+    # at the island file. Saves 31,640 B. File stays on disk.
+    - assets/images/garden/onboarding_2_habits.webp
+    - assets/images/garden/onboarding_3_focus.webp
+    - assets/images/garden/onboarding_4_growth.webp
+    # v6 Iconly-style 3D clay category icons (512x512, each <26 KB,
+    # total 356 KB) — manifest: assets/images/clay/CLAY-ICONS.md
+    - assets/images/clay/clay_apple.webp
+    - assets/images/clay/clay_book.webp
+    - assets/images/clay/clay_broccoli.webp
+    - assets/images/clay/clay_calendar.webp
+    - assets/images/clay/clay_carrot.webp
+    - assets/images/clay/clay_chat_bubble.webp
+    - assets/images/clay/clay_clock.webp
+    - assets/images/clay/clay_dumbbell.webp
+    - assets/images/clay/clay_flame_streak.webp
+    - assets/images/clay/clay_flower.webp
+    - assets/images/clay/clay_goal_mountain.webp
+    - assets/images/clay/clay_heart.webp
+    - assets/images/clay/clay_leaf.webp
+    - assets/images/clay/clay_lotus.webp
+    - assets/images/clay/clay_quit_shield.webp
+    - assets/images/clay/clay_rain_cloud.webp
+    - assets/images/clay/clay_running_shoe.webp
+    - assets/images/clay/clay_sleep_moon.webp
+    - assets/images/clay/clay_sprout_pot.webp
+    - assets/images/clay/clay_sun.webp
+    - assets/images/clay/clay_tree.webp
+    - assets/images/clay/clay_trophy.webp
+    - assets/images/clay/clay_water_bottle.webp
+    - assets/images/clay/clay_water_drop.webp
+    # Assistant character premium 3D clay renders (2026-12-15):
+    # six characters x twelve poses + skin/hair/outfit shading
+    # tint layers + 3D accessory pieces, sliced/white-keyed by
+    # tool/process_character_assets.py from raw/ sheets (NOT
+    # bundled). Every customised look stays a true 3D render.
+    - assets/images/character/
+    - assets/images/character/wavy/
+    - assets/images/character/curly/
+    - assets/images/character/long/
+    - assets/images/character/bun/
+    - assets/images/character/spiky/
+    - assets/images/character/scarf/
+
+  # Owner-supplied fonts (2026-12-12) — mapping + license status in
+  # FONTS.md at repo root. Pinar DS1 FD = body/UI primary, Leila =
+  # display headlines/quotes, Kaghaz Alef = decorative accents only
+  # (no Persian digits; Pinar fallback covers them), Vazirmatn =
+  # glyph fallback (Regular/Bold only, lean set for APK size).
+  # All 9 files subset 2026-12-12 (tool/subset_fonts.py): full
+  # Arabic/Persian + Latin + presentation forms kept, opt-in
+  # stylistic features dropped. Re-run that script after replacing
+  # any font file from the owner packages.
+  fonts:
+    - family: Pinar
+      fonts:
+        - asset: assets/fonts/Pinar-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Pinar-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Pinar-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Pinar-Bold.ttf
+          weight: 700
+    - family: Leila
+      fonts:
+        - asset: assets/fonts/Leila-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Leila-Regular.ttf
+          weight: 400
+    - family: Kaghaz
+      fonts:
+        - asset: assets/fonts/KaghazAlef-Bold.ttf
+          weight: 700
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700
+

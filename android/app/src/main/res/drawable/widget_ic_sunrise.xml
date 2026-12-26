@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sunrise, same geometry as GardenIcons.sunrise (امروز). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6.5,17 C6.5,13.8 9,11.5 12,11.5 C15,11.5 17.5,13.8 17.5,17 M12,4.8 L12,7.3 M5.3,7.8 L7,9.5 M18.7,7.8 L17,9.5 M3.5,20.5 L20.5,20.5"
+        android:strokeWidth="1.9"
+        android:strokeColor="@color/garden_sage_200"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent" />
+</vector>

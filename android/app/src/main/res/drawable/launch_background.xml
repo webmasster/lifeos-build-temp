@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Living Garden splash (pre-Android 12 path): deep forest
+     background with the sprout centred. Android 12+ uses the
+     windowSplashScreen* attributes in values-v31/styles.xml. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/garden_forest_950" />
+    <item
+        android:width="192dp"
+        android:height="192dp"
+        android:gravity="center"
+        android:drawable="@drawable/ic_splash_icon" />
+</layer-list>

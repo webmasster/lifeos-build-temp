@@ -1,0 +1,18 @@
+# Secrets and signing material — never commit
+key.properties
+*.keystore
+*.jks
+.env
+.env.*
+local.properties
+
+# Build outputs
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+
+# Golden-test failure artifacts (regenerated locally)
+**/failures/
+app/libsqlite3.so

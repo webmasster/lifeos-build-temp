@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cafe Bazaar flavor only: Poolakey billing permission +
+         package visibility for the Bazaar app/service. The Myket
+         flavor must NOT contain these (and vice versa). -->
+    <uses-permission android:name="com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR" />
+    <queries>
+        <package android:name="com.farsitel.bazaar" />
+        <intent>
+            <action android:name="ir.cafebazaar.pardakht.InAppBillingService.BIND" />
+            <data android:scheme="bazaar" />
+        </intent>
+    </queries>
+</manifest>

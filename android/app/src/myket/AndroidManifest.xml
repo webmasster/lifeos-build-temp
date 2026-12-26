@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Myket flavor only: Myket IAB billing permission +
+         package visibility for the Myket app/service. The Bazaar
+         flavor must NOT contain these (and vice versa). -->
+    <uses-permission android:name="ir.mservices.market.BILLING" />
+    <queries>
+        <package android:name="ir.mservices.market" />
+        <intent>
+            <action android:name="ir.mservices.market.InAppBillingService.BIND" />
+        </intent>
+    </queries>
+</manifest>

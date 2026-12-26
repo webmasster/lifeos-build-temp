@@ -1,0 +1,171 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- INTERNET is used for store payment / purchase restore
+         (Cafe Bazaar or Myket billing SDK; this app never sees
+         card data), opt-in crash reporting (consent-gated,
+         default off, no sink connected yet), and — only when the
+         user explicitly signs in with Google — uploading /
+         downloading the password-encrypted .lifeos backup to
+         Drive appDataFolder (drive.appdata scope; the app cannot
+         see the user's Drive files). Personal data never leaves
+         the device without that explicit action. See PRIVACY.md
+         and GOOGLE-SETUP.md. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- T-01a: exact alarms (Android 12+) + runtime notification
+         permission (Android 13+) + boot completion. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Track A2: optional whole-app lock biometric unlock
+         (local_auth). Declared here explicitly even though the
+         plugin's manifest also declares it, so the permission is
+         visible in the app's own manifest review. Normal
+         permission, no runtime prompt; the biometric prompt
+         itself is the user consent. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Voice planning («برنامه‌ریزی با صدا»): RECORD_AUDIO is
+         asked at runtime only after the in-app Persian rationale,
+         and only while the user is dictating a plan. Recognition
+         is done by the device's speech service (usually Google's,
+         which may process audio on its servers depending on
+         device settings); the app receives only the transcript,
+         keeps it in memory, and saves nothing until the user
+         confirms. A typed-text fallback covers denial/absence.
+         See PRIVACY.md. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Phase 2 (F-00): full-screen alarm intent (Android 14+) so
+         the ringing page opens on a locked phone; foreground
+         service for the looping alarm sound (ALARM stream).
+         Phase 1.6 review: USE_FULL_SCREEN_INTENT is special access
+         on Android 14+ — canUseFullScreenIntent() is checked in
+         ReliabilityChannel.kt and the user is guided to
+         ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT when it is off.
+         REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is deliberately NOT
+         declared (sensitive store-policy permission); the
+         reliability page opens the system allow-list screen and
+         OEM autostart settings instead. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14+ typed-FGS permission matching the service's
+         mediaPlayback type below (see AlarmRingingService for why
+         mediaPlayback, not specialUse/shortService). Ignored on
+         older Android versions. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- allowBackup=false (T-05): the local SQLite database holds
+         personal data (tasks, habits, quit-tracker history, PIN
+         hash). Auto Backup would copy it to the user's Google Drive;
+         this app is local-only by design, so no backup is taken. -->
+    <application
+        android:label="سیستم زندگی شخصی"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <!-- Phase 2 (F-00) + Phase 1.6: re-schedules reminders +
+             the focus alarm after boot, clock change, timezone
+             change, and app update (headless Dart entrypoint
+             bootRescheduleAlarms); the startup re-sync in
+             main.dart remains the fallback. All four actions are
+             exempt from the Android 8+ implicit-broadcast limits
+             for manifest receivers. LOCKED_BOOT_COMPLETED is
+             intentionally absent: the database is in
+             credential-encrypted storage, unreadable before the
+             first unlock. exported=false is safe: these are
+             protected system broadcasts. -->
+        <receiver
+            android:name=".AlarmBootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Phase 2 (F-00): loops the alarm sound on the ALARM audio
+             stream while the ringing page is open. Type reviewed
+             in Phase 1.6: mediaPlayback ("continue audio playback
+             from the background") is the honest type for a looping
+             alarm tone; specialUse would need a subtype declaration
+             + store justification for no benefit, shortService caps
+             at ~3 minutes, systemExempted is system-only. The type
+             is also passed at runtime in AlarmRingingService
+             (required when targeting Android 14+). -->
+        <service
+            android:name=".AlarmRingingService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <!-- Track A3: «باغ زنده» home-screen widget. exported=false
+             is correct for an AppWidgetProvider: APPWIDGET_UPDATE
+             is a protected system broadcast (still delivered), and
+             the data-change broadcast from HomeWidgetChannel is an
+             explicit in-app intent. No configure activity: the
+             widget works as placed, showing last-known counts. -->
+        <receiver
+            android:name=".GardenHomeWidgetProvider"
+            android:enabled="true"
+            android:exported="false"
+            android:label="@string/garden_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/garden_home_widget_info" />
+        </receiver>
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Voice planning: lets the app discover the device's
+             speech recognition service (Android 11+ package
+             visibility); without it SpeechRecognizer reports no
+             recognizer on many devices. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- Character tutorial voice: lets the app discover the
+             device's text-to-speech engine (Android 11+ package
+             visibility) for the fa-IR dialogue voice. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+    </queries>
+</manifest>

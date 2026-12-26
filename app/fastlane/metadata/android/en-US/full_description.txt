@@ -1,0 +1,5 @@
+Personal Life OS is several complete life-management apps in one: planning and tasks, habits and goals, a standalone Pomodoro for study, work or exercise with the classic 25-minute focus and 5-minute break law, money and expense ledger, notes and journal, body and nutrition, and learning.
+
+Everything is offline and local-first: your data stays in an encrypted database on your phone, with no ads and no tracking. Google sign-in is optional and only stores a password-encrypted backup in the app's private space in your own Google Drive.
+
+Capture by voice or typing, reach tasks, water, Pomodoro, journal and expenses in one tap from the overview, and see your real progress. Six languages: Persian, English, Arabic, Spanish, German and French.

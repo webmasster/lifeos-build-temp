@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Living Garden token colours for native surfaces (icon, splash,
+     window background). Mirrors GardenTokens in
+     lib/core/theme/garden_tokens.dart — keep in sync. -->
+<resources>
+    <color name="garden_forest_950">#0B1F16</color>
+    <color name="garden_forest_800">#163A2A</color>
+    <color name="garden_pine_600">#2F6B4A</color>
+    <color name="garden_mist_50">#EEF3EC</color>
+    <color name="garden_cream">#F4EEE3</color>
+    <!-- Home-screen widget (Track A3) additions, same tokens. -->
+    <color name="garden_moss_400">#6FA07A</color>
+    <color name="garden_sage_200">#C9DCC4</color>
+    <color name="garden_river">#4FB3C2</color>
+</resources>
