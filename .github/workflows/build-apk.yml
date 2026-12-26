@@ -45,23 +45,43 @@ jobs:
           git add ci.log
           git commit -m "CI failure log ${GITHUB_SHA}"
           git push -f origin apk-out
-      - name: Build debug APK (Bazaar flavor)
-        run: flutter build apk --debug --flavor bazaar --dart-define=STORE=bazaar
+      # Release-mode (AOT, tree-shaken) + arm64-v8a only: the fat debug
+      # APK was 156MB (3 ABIs of debug engine). Release signing falls
+      # back to the debug key in build.gradle.kts — phone test only,
+      # never a store upload.
+      - name: Build release APK (Bazaar flavor, arm64 only)
+        run: flutter build apk --release --flavor bazaar --dart-define=STORE=bazaar --split-per-abi --target-platform android-arm64
+      - name: Verify APK size, ABI and bundled assets
+        run: |
+          set -e
+          APK=$(find build/app/outputs/flutter-apk -name '*arm64-v8a*release.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" /tmp/safar-vazheha-v3-arm64.apk
+          ls -lh /tmp/safar-vazheha-v3-arm64.apk
+          SIZE=$(stat -c%s /tmp/safar-vazheha-v3-arm64.apk)
+          echo "size bytes: $SIZE"
+          test "$SIZE" -lt 100000000
+          sha256sum /tmp/safar-vazheha-v3-arm64.apk
+          echo "ABIs in APK:"
+          unzip -l /tmp/safar-vazheha-v3-arm64.apk | awk '{print $4}' | grep -E '^lib/' | cut -d/ -f2 | sort -u
+          if unzip -l /tmp/safar-vazheha-v3-arm64.apk | grep -E 'art-src|-sheet\.'; then
+            echo "ERROR: source sheets bundled in APK" >&2
+            exit 1
+          fi
+          echo "OK: no source sheets bundled"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: safar-vazheha-debug-apk
-          path: build/app/outputs/flutter-apk/app-bazaar-debug.apk
+          name: safar-vazheha-v3-arm64-apk
+          path: /tmp/safar-vazheha-v3-arm64.apk
           if-no-files-found: error
       - name: Publish APK as release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -x
-          cp build/app/outputs/flutter-apk/app-bazaar-debug.apk /tmp/safar-vazheha-debug.apk
-          sha256sum /tmp/safar-vazheha-debug.apk
           gh release delete apk-out --yes --cleanup-tag || true
-          gh release create apk-out /tmp/safar-vazheha-debug.apk \
-            --title "Safar Vazheha debug APK" \
-            --notes "Debug-signed phone-test APK from ${GITHUB_SHA}. Not a store release." \
+          gh release create apk-out /tmp/safar-vazheha-v3-arm64.apk \
+            --title "Safar Vazheha v3 arm64 phone-test APK" \
+            --notes "Release-mode, arm64-v8a only, debug-signed phone-test APK from ${GITHUB_SHA}. Not a store release." \
             --target "${GITHUB_SHA}"
