@@ -53,18 +53,15 @@ jobs:
           name: safar-vazheha-debug-apk
           path: build/app/outputs/flutter-apk/app-bazaar-debug.apk
           if-no-files-found: error
-      - name: Publish APK to apk-out branch
+      - name: Publish APK as release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -x
           cp build/app/outputs/flutter-apk/app-bazaar-debug.apk /tmp/safar-vazheha-debug.apk
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git reset --hard HEAD
-          git clean -fdx -e /tmp
-          git switch --orphan apk-out-tmp
-          git rm -rf . >/dev/null 2>&1 || true
-          cp /tmp/safar-vazheha-debug.apk ./safar-vazheha-debug.apk
-          sha256sum safar-vazheha-debug.apk > safar-vazheha-debug.apk.sha256
-          git add -f safar-vazheha-debug.apk safar-vazheha-debug.apk.sha256
-          git commit -m "debug APK build ${GITHUB_SHA}"
-          git push -f origin HEAD:apk-out
+          sha256sum /tmp/safar-vazheha-debug.apk
+          gh release delete apk-out --yes --cleanup-tag || true
+          gh release create apk-out /tmp/safar-vazheha-debug.apk \
+            --title "Safar Vazheha debug APK" \
+            --notes "Debug-signed phone-test APK from ${GITHUB_SHA}. Not a store release." \
+            --target "${GITHUB_SHA}"
