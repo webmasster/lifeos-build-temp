@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'art.dart';
+import 'rig.dart';
 import 'widgets.dart';
 
 /// Original illustrated cast for «سفر واژه‌ها»: ننه‌قصه and اوستا pose
@@ -38,7 +39,7 @@ extension CastCharacterFa on CastCharacter {
   };
 }
 
-class CastMember extends StatefulWidget {
+class CastMember extends StatelessWidget {
   final CastCharacter character;
   final CastExpression expression;
   final double size;
@@ -52,122 +53,17 @@ class CastMember extends StatefulWidget {
   });
 
   @override
-  State<CastMember> createState() => _CastMemberState();
-}
-
-class _CastMemberState extends State<CastMember>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
-
-  @override
-  void initState() {
-    super.initState();
-    _c = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1600),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  /// Pose cycling so the character gestures: base expression pose
-  /// alternates with walk/laugh poses from the sheet.
-  String _poseAt(double t) {
-    final base = widget.character.assetFor(widget.expression);
-    final alt = switch (widget.character) {
-      CastCharacter.naneQesse => [SvArt.naneWalk, SvArt.naneLaugh],
-      CastCharacter.osta => [SvArt.ostaLaugh, SvArt.ostaThink],
-    };
-    final poses = [base, alt[0], base, alt[1]];
-    return poses[(t * poses.length).floor() % poses.length];
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final laughing = widget.expression == CastExpression.laughing;
-    return RepaintBoundary(
-      child: SizedBox(
-        width: widget.size,
-        height: widget.size * 1.25,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final t = reduceMotion ? 0.25 : _c.value;
-            final phase = t * math.pi * 2;
-            // Genuinely alive: hop + sway + tilt + squash, pose
-            // cycling below. Talking adds a faster gesture bounce.
-            final bob = laughing
-                ? -math.sin(phase * 3).abs() * widget.size * 0.07
-                : -math.sin(phase).abs() * widget.size * 0.038;
-            final sway = 0.0; // v5: no sliding
-            final talkBounce = widget.talking && !reduceMotion
-                ? -math.sin(phase * 5).abs() * widget.size * 0.03
-                : 0.0;
-            final tilt = math.sin(phase + 0.7) * (laughing ? 0.05 : 0.04);
-            final squash = 1 + math.sin(phase * 2 + 0.8) * 0.032;
-            return Stack(
-              alignment: Alignment.bottomCenter,
-              children: [
-                Positioned(
-                  bottom: 2,
-                  child: Container(
-                    width: widget.size * 0.6,
-                    height: widget.size * 0.06,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      gradient: RadialGradient(
-                        colors: [
-                          const Color(0xFF5C4322).withValues(alpha: 0.26),
-                          const Color(0xFF5C4322).withValues(alpha: 0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Transform.translate(
-                  offset: Offset(sway, bob + talkBounce),
-                  child: Transform.rotate(
-                    angle: tilt,
-                    alignment: Alignment.bottomCenter,
-                    child: Transform.scale(
-                      scaleX: 2 - squash,
-                      scaleY: squash,
-                      alignment: Alignment.bottomCenter,
-                      child: AnimatedSwitcher(
-                        duration: Duration.zero,
-                        switchInCurve: Curves.easeOutBack,
-                        transitionBuilder: (child, animation) =>
-                            ScaleTransition(
-                              scale: Tween(
-                                begin: 0.84,
-                                end: 1.0,
-                              ).animate(animation),
-                              alignment: Alignment.bottomCenter,
-                              child: FadeTransition(
-                                opacity: animation,
-                                child: child,
-                              ),
-                            ),
-                        child: Image.asset(
-                          _poseAt(t),
-                          key: ValueKey(_poseAt(t)),
-                          fit: BoxFit.contain,
-                          alignment: Alignment.bottomCenter,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+    return RiggedCharacter(
+      config: character == CastCharacter.naneQesse ? rigNaneh : rigOsta,
+      state: switch (expression) {
+        CastExpression.happy => RigState.happy,
+        CastExpression.laughing => RigState.laughing,
+        CastExpression.surprised => RigState.surprised,
+        CastExpression.thinking => RigState.thinking,
+      },
+      height: size * 1.25,
+      talking: talking,
     );
   }
 }

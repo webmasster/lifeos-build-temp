@@ -8,6 +8,7 @@ import '../cast.dart';
 import '../data/hosts.dart';
 import '../game_logic.dart';
 import '../mascot.dart';
+import '../rig.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -202,9 +203,10 @@ class HomeScreen extends StatelessWidget {
             bottom: h * 0.215,
             child: IgnorePointer(
               child: grounded(
-                AliveSprite(
-                  assets: const [SvArt.narratorReading, SvArt.narratorBeads],
-                  height: h * 0.27,
+                RiggedCharacter(
+                  config: rigNarrator,
+                  state: RigState.happy,
+                  height: h * 0.30,
                   phase: 0.1,
                 ),
                 h * 0.27,

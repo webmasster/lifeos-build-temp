@@ -13,6 +13,7 @@ import '../data/levels.dart';
 import '../game_logic.dart';
 import '../comedy.dart';
 import '../mascot.dart';
+import '../rig.dart';
 import '../services/audio.dart';
 import '../rewards.dart';
 import '../share_card.dart';
@@ -743,9 +744,15 @@ class _GameScreenState extends State<GameScreen>
                       scale: _mood == MascotMood.happy ? 1.07 : 1,
                       curve: Curves.easeOutBack,
                       alignment: Alignment.bottomCenter,
-                      child: Image.asset(
-                        kChapterHosts[_chapterIndex].sprite,
-                        height: 134,
+                      child: RiggedCharacter(
+                        config: rigHost(
+                          kChapterHosts[_chapterIndex].sprite
+                              .split('/')[2],
+                        ),
+                        state: _mood == MascotMood.happy
+                            ? RigState.celebrate
+                            : RigState.idle,
+                        height: 168,
                       ),
                     ),
                   ),
