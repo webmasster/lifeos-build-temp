@@ -1,0 +1,114 @@
+=== Building dev apk 06:13:07 ===
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 93.0.0 (112.0.0 available)
+  analyzer 10.0.1 (14.8.0 available)
+  archive 4.7.1 (4.8.0 available)
+  build 4.0.7 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_daemon 4.1.2 (4.1.7 available)
+  build_runner 2.15.1 (2.17.2 available)
+  built_collection 5.1.1 (6.0.0 available)
+  built_value 8.13.0 (8.13.1 available)
+  characters 1.4.0 (1.4.1 available)
+  cli_util 0.4.2 (0.6.2 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+2 (0.4.1 available)
+  dart_style 3.1.5 (3.1.14 available)
+  dbus 0.7.15 (0.8.1 available)
+  drift 2.31.0 (2.36.0 available)
+  drift_dev 2.31.0 (2.36.0 available)
+  file_picker 11.0.3 (13.6.3 available)
+  file_selector_linux 0.9.4 (0.9.4+1 available)
+  file_selector_macos 0.9.5 (0.9.5+2 available)
+  file_selector_windows 0.9.3+5 (0.9.3+6 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  flutter_local_notifications 18.0.1 (23.2.0 available)
+  flutter_local_notifications_linux 5.0.0 (9.0.0 available)
+  flutter_local_notifications_platform_interface 8.0.0 (13.0.0 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.5.0 available)
+  flutter_secure_storage 10.3.4 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_windows 4.1.0 (4.2.2 available)
+  google_sign_in_android 7.2.11 (7.2.20 available)
+  google_sign_in_ios 6.2.5 (6.4.1 available)
+  http_parser 4.1.2 (4.1.3 available)
+  image 4.13.1 (4.14.0 available)
+  image_picker 1.2.2 (1.2.4 available)
+  image_picker_android 0.8.13+17 (0.8.13+26 available)
+  image_picker_ios 0.8.13+3 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.1.2 (1.3.0 available)
+  jni_flutter 1.0.4+1 (1.1.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  lints 5.1.1 (6.1.0 available)
+  local_auth 3.0.1 (3.0.4 available)
+  local_auth_android 2.0.8 (2.4.0 available)
+  local_auth_darwin 2.0.1 (2.2.0 available)
+  local_auth_windows 2.0.1 (2.0.2 available)
+  matcher 0.12.17 (0.12.20 available)
+  material_color_utilities 0.11.1 (0.13.1 available)
+  meta 1.16.0 (1.19.0 available)
+  package_config 2.2.0 (3.0.0 available)
+  path_provider 2.1.5 (2.1.7 available)
+  path_provider_android 2.3.1 (2.3.2 available)
+  path_provider_foundation 2.5.1 (2.6.1 available)
+  path_provider_linux 2.2.1 (2.2.3 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  petitparser 7.0.2 (7.4.0 available)
+  platform 3.1.6 (3.2.0 available)
+  riverpod 2.6.1 (3.5.0 available)
+  share_plus 12.0.2 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences 2.5.5 (2.5.6 available)
+  shared_preferences_android 2.4.23 (2.5.5 available)
+  shared_preferences_foundation 2.5.6 (2.6.2 available)
+  source_gen 4.2.4 (4.3.1 available)
+  speech_to_text 7.4.0 (7.5.0 available)
+  sqlcipher_flutter_libs 0.6.8 (0.7.0+eol available)
+  sqlite3 2.9.4 (3.9.4 available)
+  sqlparser 0.43.1 (0.46.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.6 (0.7.16 available)
+  timezone 0.10.1 (0.11.2 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.4.0 available)
+Got dependencies!
+80 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleDevRelease'...                     
+Checking the license for package NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 27.0.12077973 accepted.
+Preparing "Install NDK (Side by side) 27.0.12077973 v.27.0.12077973".
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" ready.
+Installing NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/ndk/27.0.12077973
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" complete.
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" finished.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 5208 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 5208 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /home/runner/work/lifeos-build-temp/lifeos-build-temp/app/android
+Running Gradle task 'assembleDevRelease'...                       481.2s
+✓ Built build/app/outputs/flutter-apk/app-armeabi-v7a-dev-release.apk (29.5MB)
+✓ Built build/app/outputs/flutter-apk/app-arm64-v8a-dev-release.apk (32.8MB)
+total 60868
+drwxr-xr-x 2 runner runner     4096 Dec 26 06:21 .
+drwxr-xr-x 6 runner runner     4096 Dec 26 06:12 ..
+-rw-r--r-- 1 runner runner      148 Dec 26 06:21 BUILD-STATUS.txt
+-rw-r--r-- 1 runner runner     5382 Dec 26 06:21 build.log
+-rw-r--r-- 1 runner runner 32801367 Dec 26 06:21 life-os-1.6.0-dev-arm64-v8a.apk
+-rw-r--r-- 1 runner runner 29500089 Dec 26 06:21 life-os-1.6.0-dev-armeabi-v7a.apk

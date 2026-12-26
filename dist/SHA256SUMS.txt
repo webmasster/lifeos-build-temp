@@ -1,0 +1,2 @@
+1c4cd08c23f7ddf7e8c4c6ba5a19d09f6e9fe708d7fff3ea6fb79d2e351dbfe9  life-os-1.6.0-dev-arm64-v8a.apk
+d061526b4529dcd9a81a44fd81b2455662ecf1d89fed388d636135dee4457b79  life-os-1.6.0-dev-armeabi-v7a.apk
