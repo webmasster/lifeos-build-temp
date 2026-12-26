@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:safar_vazheha/data/levels.dart';
 import 'package:safar_vazheha/main.dart';
+import 'package:safar_vazheha/alive.dart';
 import 'package:safar_vazheha/mascot.dart';
 import 'package:safar_vazheha/screens/game.dart';
 import 'package:safar_vazheha/state.dart';
@@ -42,7 +43,7 @@ void main() {
     expect(find.text('بخش‌های بازی'), findsOneWidget);
     // Story/level mode only: no free mode anywhere on home.
     expect(find.textContaining('بازی آزاد'), findsNothing);
-    expect(find.byType(Mascot), findsWidgets);
+    expect(find.byType(WalkSprite), findsWidgets);
     await tester.scrollUntilVisible(
       find.text('نقشهٔ سفر').first,
       300,
