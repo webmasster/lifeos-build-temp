@@ -1,0 +1,2 @@
+4ccd7f072438d9f102c5a1956c474be5e20a3aff8eaf7e9fc2e9d076be1dcfd9  verda-1.6.1-myket-arm64-v8a-unsigned.apk
+99d55417a7d54530986b0b206413e187f2d7a33c2306bc1246e12e0026c34c91  verda-1.6.1-myket-armeabi-v7a-unsigned.apk
