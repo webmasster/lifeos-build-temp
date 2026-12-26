@@ -140,6 +140,16 @@ android {
         }
     }
 
+    // Myket billing SDK pulls okhttp logging-interceptor + jspecify,
+    // both shipping META-INF/versions/9/OSGI-INF/MANIFEST.MF —
+    // duplicate Java resource fails mergeMyketReleaseJavaResource
+    // (CI 2026-12-26). Exclude that metadata file globally.
+    packaging {
+        resources {
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
+    }
+
     // NOTE: signingConfigs MUST come before buildTypes — the release
     // build type reads signingConfigs.getByName("release") while it is
     // configured, and a block below it does not exist yet at that point
