@@ -186,15 +186,20 @@ class _SpeakingPortraitState extends State<SpeakingPortrait>
             shape = timeline.shapeAt((_talk?.value ?? 0) * timeline.totalMs);
           }
           final speakingNow = widget.speaking && shape.open > 0.05;
-          // Living idle: breathing scale + gentle head sway; jaw bob while
-          // speaking follows the mouth opening.
-          final scale = 1 + breath * 0.012;
+          // Genuinely alive: breathing + head turns/tilts + gesture
+          // bounce while speaking, synced to mouth opening.
+          final scale = 1 + breath * 0.02;
           final tilt = reduceMotion
               ? 0.0
-              : math.sin(phase * math.pi * 2 + 1.2) * 0.012;
+              : math.sin(phase * math.pi * 2 + 1.2) * 0.035 +
+                    (speakingNow ? math.sin(phase * math.pi * 6) * 0.012 : 0.0);
           final bob = reduceMotion
               ? 0.0
-              : breath * widget.size * 0.006 + shape.open * widget.size * 0.008;
+              : -math.sin(phase * math.pi * 2).abs() * widget.size * 0.018 +
+                    shape.open * widget.size * 0.02;
+          final sway = reduceMotion
+              ? 0.0
+              : math.sin(phase * math.pi * 2 + 0.5) * widget.size * 0.014;
           final inner = Stack(
             fit: StackFit.expand,
             children: [
@@ -206,10 +211,11 @@ class _SpeakingPortraitState extends State<SpeakingPortrait>
                   !widget.framed
                       ? speaker.bustAsset
                       : _blinking && speaker.blinkPortrait != null
-                          ? speaker.blinkPortrait!
-                          : speaker.portrait,
+                      ? speaker.blinkPortrait!
+                      : speaker.portrait,
                   key: ValueKey(
-                      '${widget.framed}-$_blinking-${speaker.bustAsset}'),
+                    '${widget.framed}-$_blinking-${speaker.bustAsset}',
+                  ),
                   fit: BoxFit.contain,
                   alignment: Alignment.bottomCenter,
                 ),
@@ -230,7 +236,7 @@ class _SpeakingPortraitState extends State<SpeakingPortrait>
             ],
           );
           final transformed = Transform.translate(
-            offset: Offset(0, bob),
+            offset: Offset(sway, bob),
             child: Transform.rotate(
               angle: tilt,
               child: Transform.scale(

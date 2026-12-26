@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../alive.dart';
 import '../art.dart';
 import '../comedy.dart';
 import '../services/audio.dart';
@@ -11,7 +12,6 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../data/achievements.dart';
-import '../data/story.dart';
 import 'achievements.dart';
 import 'album.dart';
 import 'daily.dart';
@@ -36,72 +36,81 @@ class HomeScreen extends StatelessWidget {
           body: Stack(
             children: [
               const Positioned.fill(child: PatternBackdrop(opacity: 0.13)),
-              SafeArea(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
-                  children: [
-                    _header(context),
-                    const SizedBox(height: 18),
-                    _hero(context, nextLevel, allDone),
-                    const SizedBox(height: 14),
-                    _bigActions(context, nextLevel, allDone),
-                    const SizedBox(height: 14),
-                    const CatCamelBanter(),
-                    const SizedBox(height: 14),
-                    _dailyCard(context),
-                    const SizedBox(height: 14),
-                    _duelCard(context),
-                    const SizedBox(height: 16),
-                    _albumCard(context),
-                    const SizedBox(height: 16),
-                    _achievementsCard(context),
-                    const SizedBox(height: 16),
-                    _momentsCard(context),
-                    const SizedBox(height: 26),
-                    Row(
+              ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  // v4: full-scene home — the painted world fills the
+                  // first screen, ensemble large in scene, chunky
+                  // in-scene section buttons, round dock below.
+                  _sceneHome(context, nextLevel, allDone),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'نقشهٔ سفر',
-                          style: Theme.of(context).textTheme.headlineSmall,
+                        _sectionsTitle(context),
+                        const SizedBox(height: 12),
+                        _sectionsGrid(context, nextLevel, allDone),
+                        const SizedBox(height: 14),
+                        const CatCamelBanter(),
+                        const SizedBox(height: 14),
+                        _dailyCard(context),
+                        const SizedBox(height: 14),
+                        _duelCard(context),
+                        const SizedBox(height: 16),
+                        _albumCard(context),
+                        const SizedBox(height: 16),
+                        _achievementsCard(context),
+                        const SizedBox(height: 16),
+                        _momentsCard(context),
+                        const SizedBox(height: 26),
+                        Row(
+                          children: [
+                            Text(
+                              'نقشهٔ سفر',
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            const SizedBox(width: 12),
+                            Flexible(
+                              child: Text(
+                                '${faNum(state.completedLevels)} از ${faNum(state.totalLevels)} مرحله',
+                                style: Theme.of(context).textTheme.bodySmall,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Text(
-                            '${faNum(state.completedLevels)} از ${faNum(state.totalLevels)} مرحله',
-                            style: Theme.of(context).textTheme.bodySmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.end,
-                          ),
-                        ),
+                        const SizedBox(height: 6),
+                        _progressBar(context),
+                        const SizedBox(height: 14),
+                        _JourneyMap(state: state),
+                        const SizedBox(height: 18),
+                        for (var i = 0; i < kChapters.length; i++) ...[
+                          _ChapterNode(state: state, index: i),
+                          if (i < kChapters.length - 1)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 40),
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: AnimatedCaravanPath(
+                                  color: state.chapterUnlocked(i + 1)
+                                      ? SvColors.chapter[i + 1]
+                                      : const Color(0xFFCBB894),
+                                  active:
+                                      state.chapterUnlocked(i + 1) &&
+                                      state.chapterCompleted(kChapters[i + 1]) <
+                                          kChapters[i + 1].levelCount,
+                                ),
+                              ),
+                            ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    _progressBar(context),
-                    const SizedBox(height: 14),
-                    _JourneyMap(state: state),
-                    const SizedBox(height: 18),
-                    for (var i = 0; i < kChapters.length; i++) ...[
-                      _ChapterNode(state: state, index: i),
-                      if (i < kChapters.length - 1)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 40),
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: AnimatedCaravanPath(
-                              color: state.chapterUnlocked(i + 1)
-                                  ? SvColors.chapter[i + 1]
-                                  : const Color(0xFFCBB894),
-                              active:
-                                  state.chapterUnlocked(i + 1) &&
-                                  state.chapterCompleted(kChapters[i + 1]) <
-                                      kChapters[i + 1].levelCount,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 32),
+                ],
               ),
             ],
           ),
@@ -110,280 +119,496 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _header(BuildContext context) {
-    // Two rows so the game title always shows in full: title row first
-    // (mascot + full «سفر واژه‌ها» + settings), controls row below
-    // (coin chip + music). No ellipsis on the title, ever.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Mascot(mood: MascotMood.wave, size: 48),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'سفر واژه‌ها',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
-                  Text(
-                    'با واژه‌ها ایران را بگرد',
-                    style: Theme.of(context).textTheme.bodySmall,
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: 'تنظیمات',
-              onPressed: () => _showSettings(context),
-              icon: Image.asset(
-                'assets/icons/settings.webp',
-                width: 28,
-                height: 28,
-              ),
-              style: IconButton.styleFrom(
-                backgroundColor: SvColors.card,
-                side: const BorderSide(color: SvColors.line),
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            CoinPill(
-              coins: state.coins,
-              onTap: () =>
-                  Navigator.of(context).push(svRoute(ShopScreen(state: state))),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: state.musicTrack >= SvAudio.offIndex
-                  ? 'موسیقی خاموش است؛ بزن تا روشن شود'
-                  : 'موسیقی: ${SvAudio.tracks[state.musicTrack].title}؛ بزن تا عوض شود',
-              onPressed: () {
-                final next = (state.musicTrack + 1) % (SvAudio.offIndex + 1);
-                state.setMusicTrack(next);
-                SvAudio.instance.applySettings(
-                  track: next,
-                  volume: state.musicVolume,
-                  sfxOn: state.sfxOn,
-                );
-                SvAudio.instance.sfx('button');
-              },
-              icon: Icon(
-                state.musicTrack >= SvAudio.offIndex
-                    ? Icons.music_off_rounded
-                    : Icons.music_note_rounded,
-                color: SvColors.teal,
-              ),
-              style: IconButton.styleFrom(
-                backgroundColor: SvColors.card,
-                side: const BorderSide(color: SvColors.line),
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _hero(BuildContext context, int nextLevel, bool allDone) {
+  /// v4 full-scene home: painted world fills the screen, ensemble
+  /// large in scene, title ribbon, chunky section buttons and a
+  /// round dock (دکان / سکهٔ رایگان / افتخارها / آلبوم / پروفایل).
+  Widget _sceneHome(BuildContext context, int nextLevel, bool allDone) {
+    final h = MediaQuery.sizeOf(context).height;
     final chapter = kChapters.firstWhere(
       (c) => nextLevel >= c.startLevel && nextLevel < c.endLevel,
       orElse: () => kChapters.last,
     );
     final chapterIdx = kChapters.indexOf(chapter);
     final host = kChapterHosts[chapterIdx];
-    // Illustrated ensemble poster hero: key art, gradient legibility
-    // overlay, drifting sparkles, ornate plaque title, cast strip.
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(SvRadius.lg),
-        border: Border.all(color: SvColors.goldDark, width: 1.6),
-        boxShadow: SvShadow.card,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(SvRadius.lg),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: EnvImage(
-                envAsset: SvArt.envHeroBg,
-                fallbackAsset: SvArt.hero,
-                alignment: const Alignment(0, -0.25),
+    return SizedBox(
+      height: h,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const EnvImage(
+            envAsset: SvArt.envHeroBg,
+            fallbackAsset: SvArt.hero,
+            alignment: Alignment(0, -0.2),
+          ),
+          const SparkleField(count: 16),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x33000000),
+                  Colors.transparent,
+                  Colors.transparent,
+                  Color(0xB3123B3A),
+                ],
+                stops: [0, 0.22, 0.55, 1],
               ),
             ),
-            const Positioned.fill(child: SparkleField(count: 14)),
-            // Ensemble cast standing on the road.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 196,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Image.asset(SvArt.narratorReading, height: 138),
-                    const CastMember(
-                      character: CastCharacter.naneQesse,
-                      expression: CastExpression.happy,
-                      size: 118,
-                    ),
-                    const Mascot(mood: MascotMood.wave, size: 132),
-                    const CastMember(
-                      character: CastCharacter.osta,
-                      expression: CastExpression.happy,
-                      size: 118,
-                    ),
-                    Image.asset(SvArt.camelSit, height: 88),
-                  ],
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.transparent,
-                      SvColors.tealDark.withValues(alpha: 0.55),
-                      SvColors.tealDark.withValues(alpha: 0.92),
-                    ],
-                    stops: const [0, 0.38, 0.68, 1],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 300, 18, 16),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Ornate title plaque.
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [SvColors.teal, SvColors.tealDark],
-                      ),
-                      borderRadius: BorderRadius.circular(SvRadius.pill),
-                      border: Border.all(color: SvColors.gold, width: 1.4),
-                      boxShadow: SvShadow.soft,
-                    ),
-                    child: const Text(
-                      'سلام مسافر!',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
+                  _topBar(context),
                   const SizedBox(height: 10),
-                  Text(
-                    allDone
-                        ? 'همهٔ شهرها را گشتی؛ آفرین! می‌توانی مرحله‌ها را دوباره بازی کنی و ستاره‌ها را کامل کنی.'
-                        : 'کاروان گمشدهٔ واژه‌ها منتظر توست. مقصد بعدی: ${chapter.city} با ${host.name}، مرحلهٔ ${faNum(nextLevel + 1)}. ${kChapterStories[chapterIdx].nextTeaser}',
-                    style: const TextStyle(
-                      color: Color(0xFFFFF3DC),
-                      fontSize: 14.5,
-                      height: 1.55,
-                      fontWeight: FontWeight.w600,
-                      shadows: [
-                        Shadow(color: Color(0x66000000), blurRadius: 6),
+                  _titleRibbon(context),
+                  const Spacer(),
+                  // Ensemble large in scene, cat + camel in front.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const AliveSprite(
+                          assets: [SvArt.narratorReading, SvArt.narratorBeads],
+                          height: 172,
+                          phase: 0.1,
+                        ),
+                        const CastMember(
+                          character: CastCharacter.naneQesse,
+                          expression: CastExpression.happy,
+                          size: 128,
+                        ),
+                        const Mascot(mood: MascotMood.wave, size: 168),
+                        const CastMember(
+                          character: CastCharacter.osta,
+                          expression: CastExpression.happy,
+                          size: 128,
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const AliveSprite(
+                              assets: [
+                                SvArt.catWave,
+                                SvArt.catStretch,
+                                SvArt.catSit,
+                                SvArt.catSleep,
+                              ],
+                              height: 74,
+                              phase: 0.45,
+                              energy: 1.3,
+                            ),
+                            const AliveSprite(
+                              assets: [
+                                SvArt.camelSit,
+                                SvArt.camelJump,
+                                SvArt.camelWalk,
+                              ],
+                              height: 96,
+                              phase: 0.7,
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          svRoute(
-                            GameScreen(state: state, levelIndex: nextLevel),
-                          ),
-                        ),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: SvColors.terra,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 26,
-                            vertical: 14,
-                          ),
-                        ),
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(allDone ? 'بازی دوباره' : 'ادامهٔ سفر'),
-                      ),
-                      const SizedBox(width: 10),
-                      // Ensemble cast strip: hosts of the journey.
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (var i = 0; i < kChapterHosts.length; i++)
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 2),
-                                  child: Tooltip(
-                                    message:
-                                        '${kChapterHosts[i].name}، ${kChapterHosts[i].title}',
-                                    child: Container(
-                                      width: 29,
-                                      height: 29,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: i == chapterIdx
-                                              ? SvColors.gold
-                                              : Colors.white.withValues(
-                                                  alpha: 0.7,
-                                                ),
-                                          width: i == chapterIdx ? 2.2 : 1.2,
-                                        ),
-                                        boxShadow: SvShadow.soft,
-                                      ),
-                                      child: ClipOval(
-                                        child: Image.asset(
-                                          kChapterHosts[i].speaker.portrait,
-                                          fit: BoxFit.cover,
-                                          alignment: Alignment.topCenter,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 6),
+                  Text(
+                    allDone
+                        ? 'همهٔ شهرها را گشتی؛ آفرین مسافر!'
+                        : 'مقصد بعدی: ${chapter.city} با ${host.name}، مرحلهٔ ${faNum(nextLevel + 1)}',
+                    style: const TextStyle(
+                      color: Color(0xFFFFF3DC),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      shadows: [
+                        Shadow(color: Color(0x99000000), blurRadius: 6),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
                   ),
+                  const SizedBox(height: 10),
+                  _bigActions(context, nextLevel, allDone),
+                  const SizedBox(height: 12),
+                  _dock(context),
                 ],
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _topBar(BuildContext context) {
+    Widget roundBtn({
+      required String tooltip,
+      required Widget child,
+      required VoidCallback onTap,
+    }) {
+      return IconButton(
+        tooltip: tooltip,
+        onPressed: onTap,
+        icon: child,
+        style: IconButton.styleFrom(
+          backgroundColor: const Color(0xE6FFF6E4),
+          side: const BorderSide(color: SvColors.goldDark, width: 1.4),
+          visualDensity: VisualDensity.compact,
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        InkWell(
+          onTap: () =>
+              Navigator.of(context).push(svRoute(ProfileScreen(state: state))),
+          borderRadius: BorderRadius.circular(999),
+          child: PlayerAvatar(state: state, size: 46),
+        ),
+        const SizedBox(width: 8),
+        CoinPill(
+          coins: state.coins,
+          onTap: () =>
+              Navigator.of(context).push(svRoute(ShopScreen(state: state))),
+        ),
+        const Spacer(),
+        roundBtn(
+          tooltip: state.musicTrack >= SvAudio.offIndex
+              ? 'موسیقی خاموش است؛ بزن تا روشن شود'
+              : 'موسیقی: ${SvAudio.tracks[state.musicTrack].title}؛ بزن تا عوض شود',
+          onTap: () {
+            final next = (state.musicTrack + 1) % (SvAudio.offIndex + 1);
+            state.setMusicTrack(next);
+            SvAudio.instance.applySettings(
+              track: next,
+              volume: state.musicVolume,
+              sfxOn: state.sfxOn,
+            );
+            SvAudio.instance.sfx('button');
+          },
+          child: Icon(
+            state.musicTrack >= SvAudio.offIndex
+                ? Icons.music_off_rounded
+                : Icons.music_note_rounded,
+            color: SvColors.teal,
+          ),
+        ),
+        const SizedBox(width: 8),
+        roundBtn(
+          tooltip: 'تنظیمات',
+          onTap: () => _showSettings(context),
+          child: Image.asset(
+            'assets/icons/settings.webp',
+            width: 26,
+            height: 26,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _titleRibbon(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [SvColors.teal, SvColors.tealDark],
+        ),
+        borderRadius: BorderRadius.circular(SvRadius.pill),
+        border: Border.all(color: SvColors.gold, width: 2),
+        boxShadow: SvShadow.card,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'سفر واژه‌ها',
+            style: TextStyle(
+              fontFamily: SvFonts.display,
+              fontFamilyFallback: SvFonts.fallback,
+              fontSize: 34,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              height: 1.15,
+              shadows: const [Shadow(color: Color(0x66000000), blurRadius: 4)],
+            ),
+            maxLines: 1,
+            softWrap: false,
+          ),
+          const Text(
+            'با واژه‌ها ایران را بگرد',
+            style: TextStyle(
+              color: Color(0xFFFFF3DC),
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
+            maxLines: 1,
+            softWrap: false,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Round dock: دکان، سکهٔ رایگان، افتخارها، آلبوم سفر، پروفایل.
+  Widget _dock(BuildContext context) {
+    Widget item(String label, String icon, VoidCallback onTap) {
+      return Expanded(
+        child: InkWell(
+          onTap: () {
+            SvAudio.instance.kick();
+            SvAudio.instance.sfx('button');
+            onTap();
+          },
+          borderRadius: BorderRadius.circular(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFF6C453), Color(0xFFD98E2B)],
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x55000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Image.asset(icon, width: 34, height: 34),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w900,
+                  shadows: [Shadow(color: Color(0x99000000), blurRadius: 4)],
+                ),
+                maxLines: 1,
+                softWrap: false,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        item(
+          'دکان',
+          'assets/icons/shop.webp',
+          () => Navigator.of(context).push(svRoute(ShopScreen(state: state))),
+        ),
+        item(
+          'سکهٔ رایگان',
+          'assets/icons/gift.webp',
+          () => Navigator.of(context).push(svRoute(ShopScreen(state: state))),
+        ),
+        item(
+          'افتخارها',
+          'assets/icons/trophy.webp',
+          () => Navigator.of(
+            context,
+          ).push(svRoute(AchievementsScreen(state: state))),
+        ),
+        item(
+          'آلبوم سفر',
+          'assets/icons/map.webp',
+          () => Navigator.of(context).push(svRoute(AlbumScreen(state: state))),
+        ),
+        item(
+          'پروفایل',
+          'assets/icons/heart.webp',
+          () =>
+              Navigator.of(context).push(svRoute(ProfileScreen(state: state))),
+        ),
+      ],
+    );
+  }
+
+  Widget _sectionsTitle(BuildContext context) {
+    return Row(
+      children: [
+        Text('بخش‌های بازی', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            '${faNum(state.completedLevels)} از ${faNum(state.totalLevels)} مرحله',
+            style: Theme.of(context).textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// All sections at a glance, chunky tiles (no flat list).
+  Widget _sectionsGrid(BuildContext context, int nextLevel, bool allDone) {
+    final tiles = <(String, String, String, List<Color>, VoidCallback)>[
+      (
+        'شروع بازی',
+        'سفر داستانی شهرها',
+        'assets/icons/play.webp',
+        const [Color(0xFFF08A4B), Color(0xFFC25E2B)],
+        () => Navigator.of(context).push(
+          svCinematicRoute(GameScreen(state: state, levelIndex: nextLevel)),
         ),
       ),
+      (
+        'بازی روزانه',
+        'تقویم و چالش امروز',
+        'assets/icons/calendar.webp',
+        const [Color(0xFF2E9E8F), Color(0xFF0E5E5A)],
+        () => Navigator.of(context).push(svRoute(DailyScreen(state: state))),
+      ),
+      (
+        'استاد واژه‌ها',
+        'سخت و زمان‌دار',
+        'assets/icons/hint.webp',
+        const [Color(0xFFB8547A), Color(0xFF7E2E52)],
+        () => Navigator.of(
+          context,
+        ).push(svRoute(DuelScreen(state: state, initialTier: 2))),
+      ),
+      (
+        'رقابت زمانی',
+        'بردها: ${faNum(state.duelWins)}',
+        'assets/icons/flame.webp',
+        const [Color(0xFF7A4E9E), Color(0xFF4E2E6E)],
+        () => Navigator.of(context).push(svRoute(DuelScreen(state: state))),
+      ),
+      (
+        'دکان',
+        'سکه و حذف تبلیغات',
+        'assets/icons/shop.webp',
+        const [Color(0xFFF6C453), Color(0xFFD98E2B)],
+        () => Navigator.of(context).push(svRoute(ShopScreen(state: state))),
+      ),
+      (
+        'سکهٔ رایگان',
+        'با تبلیغ جایزه‌ای',
+        'assets/icons/gift.webp',
+        const [Color(0xFF5B9E4D), Color(0xFF356B2A)],
+        () => Navigator.of(context).push(svRoute(ShopScreen(state: state))),
+      ),
+      (
+        'افتخارها',
+        '${faNum(state.unlockedAchievements.length)} از ${faNum(kAchievements.length)}',
+        'assets/icons/trophy.webp',
+        const [Color(0xFF3E7CB1), Color(0xFF24507A)],
+        () => Navigator.of(
+          context,
+        ).push(svRoute(AchievementsScreen(state: state))),
+      ),
+      (
+        'آلبوم سفر',
+        'رازها و گنجینه',
+        'assets/icons/map.webp',
+        const [Color(0xFF8A6D3B), Color(0xFF5E4720)],
+        () => Navigator.of(context).push(svRoute(AlbumScreen(state: state))),
+      ),
+      (
+        'پروفایل و آواتار',
+        state.playerName.isEmpty ? 'آواتارت را بساز' : state.playerName,
+        'assets/icons/heart.webp',
+        const [Color(0xFFC25E7A), Color(0xFF8E3555)],
+        () => Navigator.of(context).push(svRoute(ProfileScreen(state: state))),
+      ),
+      (
+        'تنظیمات',
+        'موسیقی، صدا، قلم',
+        'assets/icons/settings.webp',
+        const [Color(0xFF5E7A7A), Color(0xFF385252)],
+        () => _showSettings(context),
+      ),
+    ];
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: tiles.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.55,
+      ),
+      itemBuilder: (context, i) {
+        final t = tiles[i];
+        return InkWell(
+          onTap: () {
+            SvAudio.instance.kick();
+            SvAudio.instance.sfx('button');
+            t.$5();
+          },
+          borderRadius: BorderRadius.circular(22),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: t.$4,
+              ),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: SvColors.gold, width: 1.8),
+              boxShadow: SvShadow.soft,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(t.$3, height: 30),
+                const SizedBox(height: 4),
+                Text(
+                  t.$1,
+                  style: TextStyle(
+                    fontFamily: SvFonts.display,
+                    fontFamilyFallback: SvFonts.fallback,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    height: 1.2,
+                    shadows: const [
+                      Shadow(color: Color(0x66000000), blurRadius: 3),
+                    ],
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+                Text(
+                  t.$2,
+                  style: const TextStyle(
+                    color: Color(0xE6FFFFFF),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -454,33 +679,53 @@ class HomeScreen extends StatelessWidget {
       );
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Column(
       children: [
-        chunky(
-          label: 'بازی روزانه',
-          icon: 'assets/icons/calendar.webp',
-          colors: const [Color(0xFF2E9E8F), Color(0xFF0E5E5A)],
-          onTap: () =>
-              Navigator.of(context).push(svRoute(DailyScreen(state: state))),
+        Row(
+          children: [
+            chunky(
+              label: allDone ? 'بازی دوباره' : 'شروع بازی',
+              icon: 'assets/icons/play.webp',
+              colors: const [Color(0xFFF08A4B), Color(0xFFC25E2B)],
+              primary: true,
+              onTap: () => Navigator.of(context).push(
+                svCinematicRoute(
+                  GameScreen(state: state, levelIndex: nextLevel),
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 10),
-        chunky(
-          label: allDone ? 'بازی دوباره' : 'شروع بازی',
-          icon: 'assets/icons/play.webp',
-          colors: const [Color(0xFFF08A4B), Color(0xFFC25E2B)],
-          primary: true,
-          onTap: () => Navigator.of(context).push(
-            svCinematicRoute(GameScreen(state: state, levelIndex: nextLevel)),
-          ),
-        ),
-        const SizedBox(width: 10),
-        chunky(
-          label: 'رقابت زمانی',
-          icon: 'assets/icons/flame.webp',
-          colors: const [Color(0xFF7A4E9E), Color(0xFF4E2E6E)],
-          onTap: () =>
-              Navigator.of(context).push(svRoute(DuelScreen(state: state))),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            chunky(
+              label: 'بازی روزانه',
+              icon: 'assets/icons/calendar.webp',
+              colors: const [Color(0xFF2E9E8F), Color(0xFF0E5E5A)],
+              onTap: () => Navigator.of(
+                context,
+              ).push(svRoute(DailyScreen(state: state))),
+            ),
+            const SizedBox(width: 10),
+            chunky(
+              label: 'استاد واژه‌ها',
+              icon: 'assets/icons/hint.webp',
+              colors: const [Color(0xFFB8547A), Color(0xFF7E2E52)],
+              onTap: () => Navigator.of(
+                context,
+              ).push(svRoute(DuelScreen(state: state, initialTier: 2))),
+            ),
+            const SizedBox(width: 10),
+            chunky(
+              label: 'رقابت زمانی',
+              icon: 'assets/icons/flame.webp',
+              colors: const [Color(0xFF7A4E9E), Color(0xFF4E2E6E)],
+              onTap: () =>
+                  Navigator.of(context).push(svRoute(DuelScreen(state: state))),
+            ),
+          ],
         ),
       ],
     );

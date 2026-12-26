@@ -46,6 +46,17 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  String _poseAt(double t) {
+    final poses = switch (widget.mood) {
+      MascotMood.happy => [SvArt.rahiCelebrate, SvArt.rahiWave],
+      MascotMood.thinking => [SvArt.rahiThink, SvArt.rahiFront],
+      MascotMood.encourage => [SvArt.rahiEncourage, SvArt.rahiWave],
+      MascotMood.idle ||
+      MascotMood.wave => [SvArt.rahiWave, SvArt.rahiEncourage, SvArt.rahiWave],
+    };
+    return poses[(t * poses.length).floor() % poses.length];
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
@@ -55,22 +66,24 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
         height: widget.size * 1.18,
         child: AnimatedBuilder(
           animation: _c,
-          builder: (context, child) {
+          builder: (context, _) {
             final t = reduceMotion ? 0.25 : _c.value;
             final phase = t * math.pi * 2;
             final happy = widget.mood == MascotMood.happy;
             final thinking = widget.mood == MascotMood.thinking;
-            // Breathing bob; celebration jumps higher and faster.
+            // Genuinely alive: hop, side sway, tilt, squash — never a
+            // barely-there idle sway. Celebration jumps higher/faster.
             final bob = happy
-                ? -math.sin(phase * 2).abs() * widget.size * 0.055
-                : math.sin(phase) * widget.size * 0.016;
-            // Squash-and-stretch anchored at the feet.
+                ? -math.sin(phase * 2).abs() * widget.size * 0.085
+                : -math.sin(phase).abs() * widget.size * 0.04;
+            final sway = math.sin(phase + 0.4) * widget.size * 0.03;
+            // Squash-and-stretch anchored at the feet (≤4%).
             final squash = happy
-                ? 1 + math.sin(phase * 2 + 0.6) * 0.035
-                : 1 + math.sin(phase) * 0.012;
+                ? 1 + math.sin(phase * 2 + 0.6) * 0.04
+                : 1 + math.sin(phase * 2 + 0.8) * 0.032;
             final tilt = thinking
-                ? math.sin(phase * 0.5) * 0.035
-                : math.sin(phase + 1.1) * 0.014;
+                ? math.sin(phase * 0.5) * 0.05
+                : math.sin(phase + 1.1) * 0.042;
             return Stack(
               alignment: Alignment.bottomCenter,
               children: [
@@ -92,7 +105,7 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
                   ),
                 ),
                 Transform.translate(
-                  offset: Offset(0, bob),
+                  offset: Offset(sway, bob),
                   child: Transform.rotate(
                     angle: tilt,
                     alignment: Alignment.bottomCenter,
@@ -100,28 +113,36 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
                       scaleX: 2 - squash,
                       scaleY: squash,
                       alignment: Alignment.bottomCenter,
-                      child: child,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 380),
+                        switchInCurve: Curves.easeOutBack,
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(
+                              scale: Tween(
+                                begin: 0.82,
+                                end: 1.0,
+                              ).animate(animation),
+                              alignment: Alignment.bottomCenter,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            ),
+                        child: Image.asset(
+                          // Pose cycling: wave ↔ walk ↔ celebrate so
+                          // Rahi gestures instead of standing still.
+                          _poseAt(t),
+                          key: ValueKey(_poseAt(t)),
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ],
             );
           },
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutBack,
-            transitionBuilder: (child, animation) => ScaleTransition(
-              scale: Tween(begin: 0.82, end: 1.0).animate(animation),
-              alignment: Alignment.bottomCenter,
-              child: FadeTransition(opacity: animation, child: child),
-            ),
-            child: Image.asset(
-              widget.mood.asset,
-              key: ValueKey(widget.mood),
-              fit: BoxFit.contain,
-              alignment: Alignment.bottomCenter,
-            ),
-          ),
         ),
       ),
     );

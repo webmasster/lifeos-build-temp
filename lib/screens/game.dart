@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../alive.dart';
 import '../art.dart';
 import '../data/hidden.dart';
 import '../data/hosts.dart';
@@ -920,13 +921,22 @@ class WinScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Image.asset(SvArt.catWave, height: 104),
+                          const AliveSprite(
+                            assets: [SvArt.catWave, SvArt.catStretch],
+                            height: 104,
+                            energy: 2,
+                          ),
                           if (nextChapter) ...[
                             const Mascot(mood: MascotMood.happy, size: 118),
                             const RewardChest(size: 150),
                           ] else
                             const Mascot(mood: MascotMood.happy, size: 158),
-                          Image.asset(SvArt.camelJump, height: 104),
+                          const AliveSprite(
+                            assets: [SvArt.camelJump, SvArt.camelWalk],
+                            height: 104,
+                            phase: 0.5,
+                            energy: 2,
+                          ),
                         ],
                       ),
                     ],
@@ -978,7 +988,7 @@ class WinScreen extends StatelessWidget {
                               )]
                               .cliffhanger
                         : SvComedy.winLines[levelIndex %
-                            SvComedy.winLines.length],
+                              SvComedy.winLines.length],
                     style: Theme.of(context).textTheme.bodyLarge,
                     textAlign: TextAlign.center,
                   ),

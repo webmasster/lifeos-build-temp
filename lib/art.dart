@@ -68,6 +68,7 @@ abstract final class SvArt {
   static const rahiFront = 'assets/characters/rahi/front.webp';
   static const narratorReading = 'assets/characters/narrator/reading.webp';
   static const narratorFront = 'assets/characters/narrator/front.webp';
+  static const narratorBeads = 'assets/characters/narrator/beads.webp';
   static const naneLaugh = 'assets/characters/naneh/wave.webp';
   static const naneSurprised = 'assets/characters/naneh/front.webp';
   static const naneWalk = 'assets/characters/naneh/walk.webp';

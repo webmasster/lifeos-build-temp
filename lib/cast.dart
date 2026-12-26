@@ -74,6 +74,18 @@ class _CastMemberState extends State<CastMember>
     super.dispose();
   }
 
+  /// Pose cycling so the character gestures: base expression pose
+  /// alternates with walk/laugh poses from the sheet.
+  String _poseAt(double t) {
+    final base = widget.character.assetFor(widget.expression);
+    final alt = switch (widget.character) {
+      CastCharacter.naneQesse => [SvArt.naneWalk, SvArt.naneLaugh],
+      CastCharacter.osta => [SvArt.ostaLaugh, SvArt.ostaThink],
+    };
+    final poses = [base, alt[0], base, alt[1]];
+    return poses[(t * poses.length).floor() % poses.length];
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
@@ -84,17 +96,20 @@ class _CastMemberState extends State<CastMember>
         height: widget.size * 1.25,
         child: AnimatedBuilder(
           animation: _c,
-          builder: (context, child) {
+          builder: (context, _) {
             final t = reduceMotion ? 0.25 : _c.value;
             final phase = t * math.pi * 2;
+            // Genuinely alive: hop + sway + tilt + squash, pose
+            // cycling below. Talking adds a faster gesture bounce.
             final bob = laughing
-                ? -math.sin(phase * 3).abs() * widget.size * 0.03
-                : math.sin(phase) * widget.size * 0.014;
+                ? -math.sin(phase * 3).abs() * widget.size * 0.07
+                : -math.sin(phase).abs() * widget.size * 0.038;
+            final sway = math.sin(phase + 0.5) * widget.size * 0.028;
             final talkBounce = widget.talking && !reduceMotion
-                ? -math.sin(phase * 5).abs() * widget.size * 0.012
+                ? -math.sin(phase * 5).abs() * widget.size * 0.03
                 : 0.0;
-            final tilt = math.sin(phase + 0.7) * (laughing ? 0.03 : 0.013);
-            final squash = 1 + math.sin(phase * (laughing ? 3 : 1)) * 0.014;
+            final tilt = math.sin(phase + 0.7) * (laughing ? 0.05 : 0.04);
+            final squash = 1 + math.sin(phase * 2 + 0.8) * 0.032;
             return Stack(
               alignment: Alignment.bottomCenter,
               children: [
@@ -115,7 +130,7 @@ class _CastMemberState extends State<CastMember>
                   ),
                 ),
                 Transform.translate(
-                  offset: Offset(0, bob + talkBounce),
+                  offset: Offset(sway, bob + talkBounce),
                   child: Transform.rotate(
                     angle: tilt,
                     alignment: Alignment.bottomCenter,
@@ -123,28 +138,34 @@ class _CastMemberState extends State<CastMember>
                       scaleX: 2 - squash,
                       scaleY: squash,
                       alignment: Alignment.bottomCenter,
-                      child: child,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 380),
+                        switchInCurve: Curves.easeOutBack,
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(
+                              scale: Tween(
+                                begin: 0.84,
+                                end: 1.0,
+                              ).animate(animation),
+                              alignment: Alignment.bottomCenter,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            ),
+                        child: Image.asset(
+                          _poseAt(t),
+                          key: ValueKey(_poseAt(t)),
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ],
             );
           },
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutBack,
-            transitionBuilder: (child, animation) => ScaleTransition(
-              scale: Tween(begin: 0.84, end: 1.0).animate(animation),
-              alignment: Alignment.bottomCenter,
-              child: FadeTransition(opacity: animation, child: child),
-            ),
-            child: Image.asset(
-              widget.character.assetFor(widget.expression),
-              key: ValueKey('${widget.character}-${widget.expression}'),
-              fit: BoxFit.contain,
-              alignment: Alignment.bottomCenter,
-            ),
-          ),
         ),
       ),
     );

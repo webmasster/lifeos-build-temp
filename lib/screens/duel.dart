@@ -267,7 +267,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 /// the UI says so honestly instead of faking opponents.
 class DuelScreen extends StatefulWidget {
   final GameState state;
-  const DuelScreen({super.key, required this.state});
+
+  /// Tier to open on (0 = رقابت زمانی, last = «استاد واژه‌ها»).
+  final int initialTier;
+  const DuelScreen({super.key, required this.state, this.initialTier = 0});
 
   @override
   State<DuelScreen> createState() => _DuelScreenState();
@@ -275,7 +278,7 @@ class DuelScreen extends StatefulWidget {
 
 class _DuelScreenState extends State<DuelScreen> {
   final _service = const LocalDuelService();
-  int _tierIndex = 0;
+  late int _tierIndex = widget.initialTier.clamp(0, kDuelTiers.length - 1);
   bool _playing = false;
   int _secondsLeft = 0;
   int _score = 0;

@@ -28,14 +28,27 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('سفر واژه‌ها'), findsWidgets);
-    expect(find.text('بازی روزانه'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('چالش روزانه'), 300);
-    expect(find.text('چالش روزانه'), findsWidgets);
+    // v4 full-scene home: chunky section buttons + round dock.
+    expect(find.text('شروع بازی'), findsWidgets);
+    expect(find.text('بازی روزانه'), findsWidgets);
+    expect(find.text('استاد واژه‌ها'), findsWidgets);
+    expect(find.text('دکان'), findsWidgets);
+    expect(find.text('سکهٔ رایگان'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('بخش‌های بازی'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('بخش‌های بازی'), findsOneWidget);
     // Story/level mode only: no free mode anywhere on home.
     expect(find.textContaining('بازی آزاد'), findsNothing);
     expect(find.byType(Mascot), findsWidgets);
-    await tester.scrollUntilVisible(find.text('نقشهٔ سفر'), 300);
-    expect(find.text('نقشهٔ سفر'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('نقشهٔ سفر').first,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('نقشهٔ سفر'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
