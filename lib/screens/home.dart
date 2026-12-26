@@ -119,124 +119,295 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  /// v4 full-scene home: painted world fills the screen, ensemble
-  /// large in scene, title ribbon, chunky section buttons and a
-  /// round dock (دکان / سکهٔ رایگان / افتخارها / آلبوم / پروفایل).
+  /// v5 Amirza-scale home: characters are LARGE foreground figures
+  /// INSIDE the scene — grounded feet with contact shadows, depth
+  /// scale (near bigger, far smaller), warm dawn grading matched to
+  /// the background, foreground grass occluding feet, some figures
+  /// cropped by the screen edges. Big chunky buttons upper area,
+  /// round shop / free-coins buttons in the bottom corners.
   Widget _sceneHome(BuildContext context, int nextLevel, bool allDone) {
-    final h = MediaQuery.sizeOf(context).height;
+    final size = MediaQuery.sizeOf(context);
+    final h = size.height;
+    final w = size.width;
     final chapter = kChapters.firstWhere(
       (c) => nextLevel >= c.startLevel && nextLevel < c.endLevel,
       orElse: () => kChapters.last,
     );
     final chapterIdx = kChapters.indexOf(chapter);
     final host = kChapterHosts[chapterIdx];
+
+    // Warm dawn grading so figures belong to the painted light.
+    Widget graded(Widget child) => ColorFiltered(
+      colorFilter: const ColorFilter.matrix(<double>[
+        1.06, 0.02, 0, 0, 6,
+        0.01, 1.02, 0, 0, 2,
+        0, 0, 0.94, 0, -4,
+        0, 0, 0, 1, 0,
+      ]),
+      child: child,
+    );
+
+    // Contact shadow ellipse under feet, light from upper right.
+    Widget grounded(Widget child, double charH) => Stack(
+      alignment: Alignment.bottomCenter,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          bottom: -charH * 0.015,
+          left: -charH * 0.10,
+          child: Container(
+            width: charH * 0.72,
+            height: charH * 0.10,
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.elliptical(999, 999)),
+              gradient: RadialGradient(
+                colors: [Color(0x66402A12), Color(0x00402A12)],
+              ),
+            ),
+          ),
+        ),
+        graded(child),
+      ],
+    );
+
     return SizedBox(
       height: h,
       child: Stack(
         fit: StackFit.expand,
+        clipBehavior: Clip.hardEdge,
         children: [
           const EnvImage(
             envAsset: SvArt.envHeroBg,
             fallbackAsset: SvArt.hero,
-            alignment: Alignment(0, -0.2),
+            alignment: Alignment(0, -0.15),
           ),
           const SparkleField(count: 16),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x33000000),
-                  Colors.transparent,
-                  Colors.transparent,
-                  Color(0xB3123B3A),
-                ],
-                stops: [0, 0.22, 0.55, 1],
+          // ---- Back layer (smaller, higher ground line = farther) ----
+          Positioned(
+            left: -w * 0.06,
+            bottom: h * 0.235,
+            child: IgnorePointer(
+              child: grounded(
+                const CastMember(
+                  character: CastCharacter.osta,
+                  expression: CastExpression.happy,
+                  size: 150,
+                ),
+                188,
               ),
             ),
           ),
+          Positioned(
+            right: -w * 0.05,
+            bottom: h * 0.215,
+            child: IgnorePointer(
+              child: grounded(
+                AliveSprite(
+                  assets: const [SvArt.narratorReading, SvArt.narratorBeads],
+                  height: h * 0.27,
+                  phase: 0.1,
+                ),
+                h * 0.27,
+              ),
+            ),
+          ),
+          // ---- Front layer (hero scale, ~1/3 screen height) ----
+          Positioned(
+            left: w * 0.02,
+            bottom: h * 0.045,
+            child: IgnorePointer(
+              child: graded(
+                WalkSprite(
+                  frames: SvArt.rahiWalkFrames,
+                  gagAsset: SvArt.rahiWave,
+                  height: h * 0.34,
+                  travel: w * 0.42,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -w * 0.10,
+            bottom: h * 0.035,
+            child: IgnorePointer(
+              child: grounded(
+                CastMember(
+                  character: CastCharacter.naneQesse,
+                  expression: CastExpression.laughing,
+                  size: h * 0.25,
+                ),
+                h * 0.31,
+              ),
+            ),
+          ),
+          // Cat + camel in the very front, occluding feet behind them.
+          Positioned(
+            left: -w * 0.02,
+            bottom: h * 0.012,
+            child: IgnorePointer(
+              child: graded(
+                WalkSprite(
+                  frames: SvArt.camelWalkFrames,
+                  gagAsset: SvArt.camelSit,
+                  height: h * 0.16,
+                  travel: w * 0.30,
+                  phase: 0.55,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: w * 0.42,
+            bottom: h * 0.008,
+            child: IgnorePointer(
+              child: graded(
+                WalkSprite(
+                  frames: SvArt.catWalkFrames,
+                  gagAsset: SvArt.catStretch,
+                  height: h * 0.11,
+                  travel: w * 0.34,
+                  phase: 0.25,
+                ),
+              ),
+            ),
+          ),
+          // Foreground grass mounds occluding the ground line.
+          Positioned(
+            left: -w * 0.25,
+            right: -w * 0.25,
+            bottom: -h * 0.055,
+            height: h * 0.075,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(
+                    Radius.elliptical(999, 999),
+                  ),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0xFF4E7A3A).withValues(alpha: 0),
+                      const Color(0xFF3E6630).withValues(alpha: 0.55),
+                      const Color(0xFF2E5226).withValues(alpha: 0.9),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // ---- UI layer ----
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: Column(
                 children: [
                   _topBar(context),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   _titleRibbon(context),
-                  const Spacer(),
-                  // Ensemble large in scene, cat + camel in front.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        const AliveSprite(
-                          assets: [SvArt.narratorReading, SvArt.narratorBeads],
-                          height: 172,
-                          phase: 0.1,
-                        ),
-                        const CastMember(
-                          character: CastCharacter.naneQesse,
-                          expression: CastExpression.happy,
-                          size: 128,
-                        ),
-                        const Mascot(mood: MascotMood.wave, size: 168),
-                        const CastMember(
-                          character: CastCharacter.osta,
-                          expression: CastExpression.happy,
-                          size: 128,
-                        ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const AliveSprite(
-                              assets: [
-                                SvArt.catWave,
-                                SvArt.catStretch,
-                                SvArt.catSit,
-                                SvArt.catSleep,
-                              ],
-                              height: 74,
-                              phase: 0.45,
-                              energy: 1.3,
-                            ),
-                            const AliveSprite(
-                              assets: [
-                                SvArt.camelSit,
-                                SvArt.camelJump,
-                                SvArt.camelWalk,
-                              ],
-                              height: 96,
-                              phase: 0.7,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    allDone
-                        ? 'همهٔ شهرها را گشتی؛ آفرین مسافر!'
-                        : 'مقصد بعدی: ${chapter.city} با ${host.name}، مرحلهٔ ${faNum(nextLevel + 1)}',
-                    style: const TextStyle(
-                      color: Color(0xFFFFF3DC),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      shadows: [
-                        Shadow(color: Color(0x99000000), blurRadius: 6),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 10),
-                  _bigActions(context, nextLevel, allDone),
                   const SizedBox(height: 12),
-                  _dock(context),
+                  _bigActions(context, nextLevel, allDone),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x8C123B3A),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      allDone
+                          ? 'همهٔ شهرها را گشتی؛ آفرین مسافر!'
+                          : 'مقصد بعدی: ${chapter.city} با ${host.name}، مرحلهٔ ${faNum(nextLevel + 1)}',
+                      style: const TextStyle(
+                        color: Color(0xFFFFF3DC),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ],
               ),
+            ),
+          ),
+          // Round shop / free-coins in the bottom corners (Amirza-style).
+          Positioned(
+            left: 14,
+            bottom: 16,
+            child: _cornerButton(
+              context,
+              'دکان',
+              'assets/icons/shop.webp',
+              () =>
+                  Navigator.of(context).push(svRoute(ShopScreen(state: state))),
+            ),
+          ),
+          Positioned(
+            right: 14,
+            bottom: 16,
+            child: _cornerButton(
+              context,
+              'سکهٔ رایگان',
+              'assets/icons/gift.webp',
+              () =>
+                  Navigator.of(context).push(svRoute(ShopScreen(state: state))),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cornerButton(
+    BuildContext context,
+    String label,
+    String icon,
+    VoidCallback onTap,
+  ) {
+    return InkWell(
+      onTap: () {
+        SvAudio.instance.kick();
+        SvAudio.instance.sfx('button');
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(999),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFF6C453), Color(0xFFD98E2B)],
+              ),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2.5),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 10,
+                  offset: Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Image.asset(icon, width: 44, height: 44),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              shadows: [Shadow(color: Color(0xAA000000), blurRadius: 5)],
             ),
           ),
         ],
@@ -352,94 +523,6 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  /// Round dock: دکان، سکهٔ رایگان، افتخارها، آلبوم سفر، پروفایل.
-  Widget _dock(BuildContext context) {
-    Widget item(String label, String icon, VoidCallback onTap) {
-      return Expanded(
-        child: InkWell(
-          onTap: () {
-            SvAudio.instance.kick();
-            SvAudio.instance.sfx('button');
-            onTap();
-          },
-          borderRadius: BorderRadius.circular(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFF6C453), Color(0xFFD98E2B)],
-                  ),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x55000000),
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Image.asset(icon, width: 34, height: 34),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w900,
-                  shadows: [Shadow(color: Color(0x99000000), blurRadius: 4)],
-                ),
-                maxLines: 1,
-                softWrap: false,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      children: [
-        item(
-          'دکان',
-          'assets/icons/shop.webp',
-          () => Navigator.of(context).push(svRoute(ShopScreen(state: state))),
-        ),
-        item(
-          'سکهٔ رایگان',
-          'assets/icons/gift.webp',
-          () => Navigator.of(context).push(svRoute(ShopScreen(state: state))),
-        ),
-        item(
-          'افتخارها',
-          'assets/icons/trophy.webp',
-          () => Navigator.of(
-            context,
-          ).push(svRoute(AchievementsScreen(state: state))),
-        ),
-        item(
-          'آلبوم سفر',
-          'assets/icons/map.webp',
-          () => Navigator.of(context).push(svRoute(AlbumScreen(state: state))),
-        ),
-        item(
-          'پروفایل',
-          'assets/icons/heart.webp',
-          () =>
-              Navigator.of(context).push(svRoute(ProfileScreen(state: state))),
-        ),
-      ],
     );
   }
 

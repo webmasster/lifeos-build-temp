@@ -36,7 +36,7 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
     super.initState();
     _c = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2600),
+      duration: const Duration(milliseconds: 1500),
     )..repeat();
   }
 
@@ -76,7 +76,7 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
             final bob = happy
                 ? -math.sin(phase * 2).abs() * widget.size * 0.085
                 : -math.sin(phase).abs() * widget.size * 0.04;
-            final sway = math.sin(phase + 0.4) * widget.size * 0.03;
+            final sway = 0.0; // v5: no sliding
             // Squash-and-stretch anchored at the feet (≤4%).
             final squash = happy
                 ? 1 + math.sin(phase * 2 + 0.6) * 0.04
@@ -114,7 +114,7 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
                       scaleY: squash,
                       alignment: Alignment.bottomCenter,
                       child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 380),
+                        duration: Duration.zero,
                         switchInCurve: Curves.easeOutBack,
                         transitionBuilder: (child, animation) =>
                             ScaleTransition(

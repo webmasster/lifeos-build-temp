@@ -39,6 +39,24 @@ abstract final class SvArt {
   static const villainMagic = 'assets/characters/villain/magic.webp';
   static const villainHourglass = 'assets/characters/villain/hourglass.webp';
   static const camelSit = 'assets/characters/camel/sit.webp';
+  static const rahiWalkFrames = [
+    'assets/characters/rahi/walk_0.webp','assets/characters/rahi/walk_1.webp',
+    'assets/characters/rahi/walk_2.webp','assets/characters/rahi/walk_3.webp',
+    'assets/characters/rahi/walk_4.webp','assets/characters/rahi/walk_5.webp',
+    'assets/characters/rahi/walk_6.webp','assets/characters/rahi/walk_7.webp',
+  ];
+  static const catWalkFrames = [
+    'assets/characters/cat/walk_0.webp','assets/characters/cat/walk_1.webp',
+    'assets/characters/cat/walk_2.webp','assets/characters/cat/walk_3.webp',
+    'assets/characters/cat/walk_4.webp','assets/characters/cat/walk_5.webp',
+    'assets/characters/cat/walk_6.webp','assets/characters/cat/walk_7.webp',
+  ];
+  static const camelWalkFrames = [
+    'assets/characters/camel/walk_0.webp','assets/characters/camel/walk_1.webp',
+    'assets/characters/camel/walk_2.webp','assets/characters/camel/walk_3.webp',
+    'assets/characters/camel/walk_4.webp','assets/characters/camel/walk_5.webp',
+    'assets/characters/camel/walk_6.webp','assets/characters/camel/walk_7.webp',
+  ];
   static const camelJump = 'assets/characters/camel/jump.webp';
   static const camelWalk = 'assets/characters/camel/walk.webp';
 

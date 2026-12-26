@@ -64,7 +64,7 @@ class _CastMemberState extends State<CastMember>
     super.initState();
     _c = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2400),
+      duration: const Duration(milliseconds: 1600),
     )..repeat();
   }
 
@@ -104,7 +104,7 @@ class _CastMemberState extends State<CastMember>
             final bob = laughing
                 ? -math.sin(phase * 3).abs() * widget.size * 0.07
                 : -math.sin(phase).abs() * widget.size * 0.038;
-            final sway = math.sin(phase + 0.5) * widget.size * 0.028;
+            final sway = 0.0; // v5: no sliding
             final talkBounce = widget.talking && !reduceMotion
                 ? -math.sin(phase * 5).abs() * widget.size * 0.03
                 : 0.0;
@@ -139,7 +139,7 @@ class _CastMemberState extends State<CastMember>
                       scaleY: squash,
                       alignment: Alignment.bottomCenter,
                       child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 380),
+                        duration: Duration.zero,
                         switchInCurve: Curves.easeOutBack,
                         transitionBuilder: (child, animation) =>
                             ScaleTransition(
