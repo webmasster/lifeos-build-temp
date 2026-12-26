@@ -3,8 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../art.dart';
 import '../theme.dart';
+import '../toon.dart';
 import '../widgets.dart';
 
 /// Animated splash: owner splash art with slow zoom, golden sparkles
@@ -130,20 +130,34 @@ class _SplashScreenState extends State<SplashScreen>
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Image.asset(SvArt.narratorReading, height: 74),
-                        Image.asset(
-                          'assets/characters/naneh/thumbs_up.webp',
-                          height: 68,
+                        const ToonCharacter(
+                          design: toonNarrator,
+                          state: ToonState.happy,
+                          height: 80,
                         ),
-                        Image.asset(
-                          'assets/characters/rahi/wave.webp',
-                          height: 78,
+                        const ToonCharacter(
+                          design: toonNaneh,
+                          state: ToonState.laughing,
+                          height: 74,
+                          phase: 0.3,
                         ),
-                        Image.asset(
-                          'assets/characters/osta/hammer.webp',
-                          height: 68,
+                        const ToonCharacter(
+                          design: toonRahi,
+                          state: ToonState.celebrate,
+                          height: 84,
+                          phase: 0.55,
                         ),
-                        Image.asset(SvArt.camelWalk, height: 58),
+                        const ToonCharacter(
+                          design: toonOsta,
+                          state: ToonState.happy,
+                          height: 74,
+                          phase: 0.8,
+                        ),
+                        const ToonAnimalWidget(
+                          animal: ToonAnimal.camel,
+                          height: 56,
+                          walking: true,
+                        ),
                       ],
                     ),
                   ),

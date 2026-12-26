@@ -3,15 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:safar_vazheha/art.dart';
 import 'package:safar_vazheha/speaking_portrait.dart';
+import 'package:safar_vazheha/toon.dart';
 
 void main() {
-  testWidgets('viseme image changes while speaking', (tester) async {
+  testWidgets('toon mouth visemes change while speaking', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
           body: SpeakingPortrait(
             speaker: Speaker.rahi,
-            size: 120,
+            size: 220,
             line: 'سلام مسافر، به سفر واژه‌ها خوش آمدی!',
             playToken: 1,
             speaking: true,
@@ -19,19 +20,14 @@ void main() {
         ),
       ),
     );
-    final seen = <String>{};
+    final opens = <double>{};
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 120));
-      for (final img in tester.widgetList<Image>(find.byType(Image))) {
-        final provider = img.image;
-        if (provider is AssetImage) seen.add(provider.assetName);
-      }
+      final toon = tester.widget<ToonCharacter>(find.byType(ToonCharacter));
+      opens.add((toon.mouthOpen ?? 0).toStringAsFixed(2).hashCode.toDouble());
     }
-    // ignore: avoid_print
-    print('SEEN ASSETS: $seen');
-    expect(
-      seen.where((a) => a.contains('mouth_')).length,
-      greaterThanOrEqualTo(3),
-    );
+    expect(opens.length, greaterThanOrEqualTo(4),
+        reason: 'mouth openness must vary with visemes');
+    expect(tester.takeException(), isNull);
   });
 }

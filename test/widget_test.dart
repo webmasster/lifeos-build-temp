@@ -68,7 +68,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 1000));
 
     // Build the shortest target word by tapping its letters in the tray.
     final level = kLevels[0];
@@ -90,8 +90,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
     }
 
-    await tester.tap(find.text('ثبت واژه'));
+    // Fully automatic: forming the word submits it, no confirm button.
     await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('ثبت واژه'), findsNothing);
+    expect(find.text('پاک کن'), findsNothing);
     expect(find.textContaining('درست است'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

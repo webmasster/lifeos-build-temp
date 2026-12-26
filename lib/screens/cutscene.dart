@@ -8,12 +8,14 @@ import '../data/hosts.dart';
 import '../data/story.dart';
 import '../game_logic.dart';
 import '../mascot.dart';
+import '../rig.dart';
 import '../services/narrator_voice.dart';
 import '../comedy.dart';
 import '../services/audio.dart';
 import '../speaking_portrait.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../toon.dart';
 
 /// Cinematic 2D story scene: illustrated city art with Ken Burns drift,
 /// letterbox framing, ensemble cast sprites, and a speaking portrait
@@ -365,11 +367,12 @@ class _CutsceneScreenState extends State<CutsceneScreen> {
                                 ),
                                 BlendMode.srcATop,
                               ),
-                              child: Image.asset(
-                                widget.chapterIndex >= 4
-                                    ? SvArt.villainMagic
-                                    : SvArt.villainFront,
-                                height: 150 + widget.chapterIndex * 10,
+                              child: ToonCharacter(
+                                design: toonVillain,
+                                state: widget.chapterIndex >= 4
+                                    ? ToonState.surprised
+                                    : ToonState.thinking,
+                                height: 158 + widget.chapterIndex * 10,
                               ),
                             ),
                           ),
@@ -416,14 +419,16 @@ class _CutsceneScreenState extends State<CutsceneScreen> {
                                   alignment: Alignment.bottomCenter,
                                   clipBehavior: Clip.none,
                                   children: [
-                                    Image.asset(SvArt.camelSit, height: 78),
-                                    Positioned(
-                                      bottom: 52,
-                                      child: Image.asset(
-                                        _index.isOdd
-                                            ? SvArt.catStretch
-                                            : SvArt.catSleep,
-                                        height: 44,
+                                    const ToonAnimalWidget(
+                                      animal: ToonAnimal.camel,
+                                      height: 72,
+                                    ),
+                                    const Positioned(
+                                      bottom: 46,
+                                      child: ToonAnimalWidget(
+                                        animal: ToonAnimal.cat,
+                                        height: 42,
+                                        celebrate: true,
                                       ),
                                     ),
                                   ],
@@ -907,10 +912,11 @@ class _HostSpriteState extends State<_HostSprite>
             ],
           );
         },
-        child: Image.asset(
-          widget.host.sprite,
-          fit: BoxFit.contain,
-          alignment: Alignment.bottomCenter,
+        child: RiggedCharacter(
+          config: rigHost(widget.host.sprite.split('/')[2]),
+          state: widget.talking ? RigState.happy : RigState.idle,
+          height: widget.size * 1.18,
+          talking: widget.talking,
         ),
       ),
     );

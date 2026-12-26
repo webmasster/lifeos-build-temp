@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import 'art.dart';
 import 'services/audio.dart';
 import 'theme.dart';
+import 'toon.dart';
 
 /// «پنجه‌طلا» the cat and the baby camel: the game's comedy duo.
 /// Original catchphrases and banter; the owner can rename the cat.
@@ -190,20 +190,19 @@ class _CatCamelBanterState extends State<CatCamelBanter>
                     // Cat (right in RTL): naps, stretches, waves.
                     Transform.translate(
                       offset: Offset(0, catBob),
-                      child: Image.asset(
-                        _index % 5 == 3
-                            ? SvArt.catSleep
-                            : _index % 5 == 4
-                                ? SvArt.catStretch
-                                : SvArt.catWave,
-                        height: isCat ? 118 : 100,
+                      child: ToonAnimalWidget(
+                        animal: ToonAnimal.cat,
+                        height: isCat ? 104 : 88,
+                        celebrate: isCat,
                       ),
                     ),
                     Transform.rotate(
                       angle: camelShake,
-                      child: Image.asset(
-                        isCat ? SvArt.camelSit : SvArt.camelJump,
-                        height: isCat ? 100 : 118,
+                      child: ToonAnimalWidget(
+                        animal: ToonAnimal.camel,
+                        height: isCat ? 92 : 108,
+                        celebrate: !isCat,
+                        phase: 0.4,
                       ),
                     ),
                   ],

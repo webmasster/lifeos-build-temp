@@ -1154,7 +1154,7 @@ class HomeScreen extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: const Text('خواندن راوی'),
                     subtitle: const Text(
-                      'داستان را با صدای گوشی بخواند، اگر صدای فارسی داشته باشد',
+                      'داستان با صدای فارسی داخل خود بازی خوانده می‌شود',
                     ),
                     value: state.narratorVoice,
                     activeThumbColor: SvColors.teal,
@@ -1359,15 +1359,14 @@ class _ChapterNode extends StatelessWidget {
                       Positioned(
                         left: 2,
                         bottom: 0,
-                        child: unlocked
-                            ? Image.asset(host.sprite, height: 86)
-                            : ColorFiltered(
-                                colorFilter: const ColorFilter.mode(
-                                  Color(0xFF3A2E22),
-                                  BlendMode.srcIn,
-                                ),
-                                child: Image.asset(host.sprite, height: 86),
-                              ),
+                        child: Opacity(
+                          opacity: unlocked ? 1 : 0.45,
+                          child: RiggedCharacter(
+                            config: rigHost(host.sprite.split('/')[2]),
+                            state: RigState.happy,
+                            height: 92,
+                          ),
+                        ),
                       ),
                       if (!unlocked)
                         const Center(

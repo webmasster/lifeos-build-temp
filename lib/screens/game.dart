@@ -12,6 +12,7 @@ import '../data/story.dart';
 import '../data/levels.dart';
 import '../game_logic.dart';
 import '../comedy.dart';
+import '../crossword.dart';
 import '../mascot.dart';
 import '../rig.dart';
 import '../services/audio.dart';
@@ -34,6 +35,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin {
   late final LevelData _level;
+  late final CrosswordLayout _crossword;
   late List<int> _trayOrder; // indices into level letters
   final List<int> _selected = []; // tray positions selected, in order
   final Set<String> _foundTargets = {};
@@ -73,6 +75,7 @@ class _GameScreenState extends State<GameScreen>
         ? kLevels[widget.levelIndex]
         : kHiddenLevels[widget.levelIndex - kLevels.length];
     _trayOrder = List.generate(_level.letters.length, (i) => i);
+    _crossword = buildCrossword(_level.targets);
     _message = widget.levelIndex < kLevels.length
         ? flavorForLevel(widget.levelIndex)
         : 'اینجا تکه‌ای از قصهٔ کاروان پنهان است...';
@@ -112,6 +115,22 @@ class _GameScreenState extends State<GameScreen>
         _selected.add(trayPos);
       }
     });
+    // No submit/delete buttons (owner order): a formed valid word
+    // submits itself; swipe release submits or auto-clears.
+    final word = normalizeFa(_currentWord);
+    if (word.length >= 3 &&
+        (_level.targets.contains(word) || _level.extras.contains(word))) {
+      _submit();
+    }
+  }
+
+  void _swipeEnd() {
+    if (_selected.isEmpty) return;
+    if (_selected.length < 3) {
+      setState(_selected.clear);
+      return;
+    }
+    _submit(); // wrong words shake and auto-clear inside _submit
   }
 
   void _shuffle() {
@@ -515,26 +534,43 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
+  /// Amirza-style interlocking crossword board: words cross sharing
+  /// letters; empty cells are glass tiles, found letters land gold
+  /// with a staggered pop (the word "flies" into its slots).
   Widget _targets(Color color) {
+    final layout = _crossword;
     return Stack(
       alignment: Alignment.center,
       children: [
-        Column(
-          children: [
-            for (var ti = 0; ti < _level.targets.length; ti++) ...[
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: Duration(milliseconds: 480 + ti * 130),
-                curve: Curves.easeOutBack,
-                builder: (context, v, child) => Transform.translate(
-                  offset: Offset(0, 26 * (1 - v)),
-                  child: Opacity(opacity: v.clamp(0, 1), child: child),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cell = (constraints.maxWidth / layout.cols)
+                .clamp(28.0, 48.0);
+            final w = cell * layout.cols;
+            final h = cell * layout.rows;
+            return Center(
+              child: SizedBox(
+                width: w,
+                height: h,
+                child: Stack(
+                  children: [
+                    for (final entry in layout.cells.entries)
+                      Positioned(
+                        // RTL board: col 0 is the rightmost column.
+                        right: entry.key.$2 * cell,
+                        top: entry.key.$1 * cell,
+                        width: cell,
+                        height: cell,
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: _crossCell(entry.value, color),
+                        ),
+                      ),
+                  ],
                 ),
-                child: _targetRow(_level.targets[ti], color),
               ),
-              const SizedBox(height: 10),
-            ],
-          ],
+            );
+          },
         ),
         if (_showBurst)
           Positioned.fill(
@@ -544,108 +580,76 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
-  Widget _targetRow(String word, Color color) {
-    final found = _foundTargets.contains(word);
-    final revealed = _revealed[word] ?? const <int>{};
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 350),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: found ? SvColors.tealSoft : SvColors.card,
-        borderRadius: BorderRadius.circular(SvRadius.md),
-        border: Border.all(color: found ? color : SvColors.line),
-        boxShadow: SvShadow.soft,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            found ? Icons.check_circle_rounded : Icons.flag_outlined,
-            color: found ? color : const Color(0xFFC9BBA0),
-            size: 22,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (var i = 0; i < word.length; i++)
-                  _slot(
-                    i,
-                    found || revealed.contains(i) ? word[i] : null,
-                    found: found,
-                    hinted: !found && revealed.contains(i),
-                    color: color,
-                  ),
-              ],
-            ),
-          ),
-          Text(
-            '${faNum(word.length)} حرف',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _slot(
-    int index,
-    String? letter, {
-    required bool found,
-    required bool hinted,
-    required Color color,
-  }) {
+  Widget _crossCell(CrosswordCell cell, Color color) {
+    final foundWord = cell.words.any(_foundTargets.contains);
+    var hinted = false;
+    if (!foundWord) {
+      for (final w in cell.words) {
+        final placement = _crossword.placements[w]!;
+        final idx = placement.indexOf(cell);
+        if ((_revealed[w] ?? const <int>{}).contains(idx)) hinted = true;
+      }
+    }
+    final show = foundWord || hinted;
+    // Stagger pop by position inside its word.
+    final order = cell.words.isEmpty
+        ? 0
+        : _crossword.placements[cell.words.first]!.indexOf(cell);
     return TweenAnimationBuilder<double>(
-      key: ValueKey('slot-$index-$letter-$found-$hinted'),
-      tween: Tween(begin: letter == null ? 1 : 0.55, end: 1),
-      duration: const Duration(milliseconds: 420),
+      key: ValueKey('cell-${cell.row}-${cell.col}-$foundWord-$hinted'),
+      tween: Tween(begin: show ? 0.3 : 1, end: 1),
+      duration: Duration(milliseconds: 380 + order * 90),
       curve: Curves.elasticOut,
-      builder: (context, v, child) => Transform.scale(scale: v, child: child),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: 40,
-        height: 46,
+      builder: (context, v, child) =>
+          Transform.scale(scale: v.clamp(0, 1.15), child: child),
+      child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          gradient: found
-              ? LinearGradient(
+          gradient: foundWord
+              ? const LinearGradient(
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
-                  colors: [color, Color.lerp(color, Colors.black, 0.22)!],
+                  colors: [Color(0xFF8A5A33), Color(0xFF5E3B1E)],
                 )
               : hinted
               ? const LinearGradient(
                   colors: [Color(0xFFFFF6E0), Color(0xFFFFE3AE)],
                 )
-              : const LinearGradient(colors: [Colors.white, SvColors.paper]),
-          borderRadius: BorderRadius.circular(12),
+              : LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.42),
+                    Colors.white.withValues(alpha: 0.16),
+                  ],
+                ),
+          borderRadius: BorderRadius.circular(9),
           border: Border.all(
-            color: found
+            color: foundWord
                 ? SvColors.goldDark
-                : (hinted ? SvColors.goldDark : SvColors.line),
-            width: found ? 1.8 : 1.4,
+                : hinted
+                ? SvColors.goldDark
+                : Colors.white.withValues(alpha: 0.75),
+            width: foundWord ? 1.8 : 1.3,
           ),
-          boxShadow: found
+          boxShadow: foundWord
               ? [
                   BoxShadow(
-                    color: color.withValues(alpha: 0.45),
-                    blurRadius: 10,
+                    color: SvColors.gold.withValues(alpha: 0.5),
+                    blurRadius: 9,
                     offset: const Offset(0, 3),
                   ),
                 ]
               : SvShadow.soft,
         ),
         child: Text(
-          letter ?? '',
+          show ? cell.letter : '',
           style: TextStyle(
             fontFamily: SvFonts.display,
             fontFamilyFallback: SvFonts.fallback,
-            fontSize: 23,
+            fontSize: 22,
             fontWeight: FontWeight.w900,
-            color: found ? Colors.white : SvColors.goldDark,
-            shadows: found
-                ? const [Shadow(color: Color(0x55000000), blurRadius: 3)]
+            color: foundWord ? const Color(0xFFFFC85C) : SvColors.goldDark,
+            shadows: foundWord
+                ? const [Shadow(color: Color(0x88000000), blurRadius: 3)]
                 : null,
           ),
         ),
@@ -733,6 +737,7 @@ class _GameScreenState extends State<GameScreen>
                       setState(() => _selected.removeLast());
                     }
                   },
+                  onSwipeEnd: _swipeEnd,
                 ),
                 // Chapter host standing large beside the tray, reacting.
                 Positioned(
@@ -752,9 +757,39 @@ class _GameScreenState extends State<GameScreen>
                         state: _mood == MascotMood.happy
                             ? RigState.celebrate
                             : RigState.idle,
+                        talking: _mood == MascotMood.happy,
                         height: 168,
                       ),
                     ),
+                  ),
+                ),
+                // Minimal corner icons only — no button bars.
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  child: _cornerIcon(
+                    icon: Icons.shuffle_rounded,
+                    label: 'بر بزن',
+                    onTap: _shuffle,
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Column(
+                    children: [
+                      _cornerIcon(
+                        icon: Icons.lightbulb_outline_rounded,
+                        label: 'راهنمای حرف، ${faNum(kHintLetterCost)} سکه',
+                        onTap: _hintLetter,
+                      ),
+                      const SizedBox(height: 8),
+                      _cornerIcon(
+                        icon: Icons.auto_awesome_rounded,
+                        label: 'راهنمای واژه، ${faNum(kHintWordCost)} سکه',
+                        onTap: _hintWord,
+                      ),
+                    ],
                   ),
                 ),
                 // Extra-words pot (treasury) at the tray's other side.
@@ -792,80 +827,33 @@ class _GameScreenState extends State<GameScreen>
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              _toolButton(
-                icon: Icons.shuffle_rounded,
-                label: 'بر بزن',
-                onTap: _shuffle,
-              ),
-              const SizedBox(width: 10),
-              _toolButton(
-                icon: Icons.backspace_outlined,
-                label: 'پاک کن',
-                onTap: _selected.isEmpty
-                    ? null
-                    : () => setState(() => _selected.removeLast()),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _selected.isEmpty ? null : _submit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: SvColors.terra,
-                  ),
-                  icon: const Icon(Icons.check_rounded),
-                  label: const Text('ثبت واژه'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _hintLetter,
-                  icon: const Icon(Icons.lightbulb_outline_rounded, size: 20),
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('راهنمای حرف، ${faNum(kHintLetterCost)} سکه'),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _hintWord,
-                  icon: const Icon(Icons.auto_awesome_rounded, size: 20),
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('راهنمای واژه، ${faNum(kHintWordCost)} سکه'),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
 
-  Widget _toolButton({
+  Widget _cornerIcon({
     required IconData icon,
     required String label,
-    required VoidCallback? onTap,
+    required VoidCallback onTap,
   }) {
     return Tooltip(
       message: label,
-      child: OutlinedButton(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size(54, 54),
+      child: Material(
+        color: SvColors.card.withValues(alpha: 0.92),
+        shape: const CircleBorder(
+          side: BorderSide(color: SvColors.line),
         ),
-        child: Icon(icon, size: 23),
+        elevation: 2,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(icon, size: 21, color: SvColors.tealDark),
+          ),
+        ),
       ),
     );
   }
@@ -1121,6 +1109,7 @@ class _LetterWheel extends StatefulWidget {
   final void Function(int pos) onTapPos;
   final void Function(int pos) onSwipePos;
   final VoidCallback onBacktrack;
+  final VoidCallback onSwipeEnd;
   const _LetterWheel({
     required this.letters,
     required this.selected,
@@ -1128,6 +1117,7 @@ class _LetterWheel extends StatefulWidget {
     required this.onTapPos,
     required this.onSwipePos,
     required this.onBacktrack,
+    required this.onSwipeEnd,
   });
 
   @override
@@ -1135,14 +1125,16 @@ class _LetterWheel extends StatefulWidget {
 }
 
 class _LetterWheelState extends State<_LetterWheel> {
-  static const double _diameter = 264;
+  static const double _diameter = 326;
   Offset? _finger;
   bool _swiping = false;
+  Offset? _panStart;
+  bool _panMoved = false;
 
   List<Offset> get _centers {
     final n = widget.letters.length;
     const center = Offset(_diameter / 2, _diameter / 2);
-    final radius = n <= 4 ? 66.0 : 88.0;
+    final radius = n <= 4 ? 84.0 : 112.0;
     return [
       for (var i = 0; i < n; i++)
         center +
@@ -1156,7 +1148,7 @@ class _LetterWheelState extends State<_LetterWheel> {
   int? _hitTest(Offset local) {
     final centers = _centers;
     for (var i = 0; i < centers.length; i++) {
-      if ((local - centers[i]).distance < 40) return i;
+      if ((local - centers[i]).distance < 48) return i;
     }
     return null;
   }
@@ -1182,23 +1174,38 @@ class _LetterWheelState extends State<_LetterWheel> {
         height: _diameter,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapUp: (details) {
+          onTapDown: (details) {
             final pos = _hitTest(details.localPosition);
             if (pos != null) widget.onTapPos(pos);
           },
           onPanStart: (details) {
             _swiping = true;
+            _panStart = details.localPosition;
+            _panMoved = false;
             _handleDrag(details.localPosition);
           },
-          onPanUpdate: (details) => _handleDrag(details.localPosition),
-          onPanEnd: (_) => setState(() {
-            _finger = null;
-            _swiping = false;
-          }),
-          onPanCancel: () => setState(() {
-            _finger = null;
-            _swiping = false;
-          }),
+          onPanUpdate: (details) {
+            if (_panStart != null &&
+                (details.localPosition - _panStart!).distance > 24) {
+              _panMoved = true;
+            }
+            _handleDrag(details.localPosition);
+          },
+          onPanEnd: (_) {
+            setState(() {
+              _finger = null;
+              _swiping = false;
+            });
+            // A tap is not a swipe: only a real drag submits/clears.
+            if (_panMoved) widget.onSwipeEnd();
+          },
+          onPanCancel: () {
+            setState(() {
+              _finger = null;
+              _swiping = false;
+            });
+            if (_panMoved) widget.onSwipeEnd();
+          },
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -1210,14 +1217,14 @@ class _LetterWheelState extends State<_LetterWheel> {
                     gradient: const RadialGradient(
                       center: Alignment(-0.35, -0.4),
                       colors: [
-                        Color(0xFFF0C08A),
-                        Color(0xFFC47B4A),
-                        Color(0xFF8A4E2A),
+                        Color(0xFF4A5568),
+                        Color(0xFF2E3748),
+                        Color(0xFF1C2432),
                       ],
                       stops: [0, 0.62, 1],
                     ),
                     border: Border.all(
-                      color: const Color(0xFF6E3B1E),
+                      color: const Color(0xFF8A97AB),
                       width: 3,
                     ),
                     boxShadow: const [
@@ -1237,10 +1244,10 @@ class _LetterWheelState extends State<_LetterWheel> {
                     shape: BoxShape.circle,
                     gradient: const RadialGradient(
                       center: Alignment(-0.3, -0.35),
-                      colors: [Color(0xFF5A4632), Color(0xFF3E2F22)],
+                      colors: [Color(0xFF39445A), Color(0xFF232C3E)],
                     ),
                     border: Border.all(
-                      color: const Color(0xFFE8B878),
+                      color: const Color(0xFF5A6B84),
                       width: 2,
                     ),
                   ),
@@ -1271,8 +1278,8 @@ class _LetterWheelState extends State<_LetterWheel> {
               ),
               for (var pos = 0; pos < widget.letters.length; pos++)
                 Positioned(
-                  left: centers[pos].dx - 31,
-                  top: centers[pos].dy - 31,
+                  left: centers[pos].dx - 38,
+                  top: centers[pos].dy - 38,
                   child: _tile(pos),
                 ),
             ],
@@ -1285,85 +1292,81 @@ class _LetterWheelState extends State<_LetterWheel> {
   Widget _tile(int pos) {
     final order = widget.selected.indexOf(pos);
     final selected = order >= 0;
+    // Free golden 3D letter directly on the dark tray — no tile/box
+    // behind it (owner order 2026-12-26).
     return Semantics(
       button: true,
       label: widget.letters[pos],
       child: AnimatedScale(
         key: ValueKey('letter-tile-$pos'),
-        scale: selected ? 1.14 : 1.0,
+        scale: selected ? 1.22 : 1.0,
         duration: const Duration(milliseconds: 170),
         curve: Curves.easeOutBack,
-        child: Container(
-          width: 62,
-          height: 62,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(
-                selected
-                    ? 'assets/tiles/tile_gold.webp'
-                    : 'assets/tiles/tile_wood.webp',
-              ),
-              fit: BoxFit.contain,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: selected
-                    ? const Color(0x66F6B73C)
-                    : const Color(0x1A5C4322),
-                blurRadius: selected ? 14 : 8,
-                offset: const Offset(0, 4),
-                spreadRadius: -6,
-              ),
-            ],
-          ),
+        child: SizedBox(
+          width: 76,
+          height: 76,
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Text(
-                widget.letters[pos],
-                style: TextStyle(
-                  fontFamily: SvFonts.display,
-                  fontFamilyFallback: SvFonts.fallback,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w900,
-                  color: selected
-                      ? const Color(0xFF4A2A00)
-                      : const Color(0xFFFFF6DC),
-                  shadows: selected
-                      ? const [Shadow(color: Color(0x66FFFFFF), blurRadius: 2)]
-                      : const [
-                          Shadow(color: Color(0xCC000000), blurRadius: 4),
-                          Shadow(
-                            color: Color(0x99000000),
-                            offset: Offset(0, 1.5),
-                          ),
-                        ],
-                ),
-              ),
               if (selected)
-                Positioned(
-                  top: -7,
-                  left: -7,
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: SvColors.gold,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      faNum(order + 1),
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF6B4A00),
-                        height: 1,
-                      ),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        SvColors.gold.withValues(alpha: 0.45),
+                        SvColors.gold.withValues(alpha: 0),
+                      ],
                     ),
                   ),
                 ),
+              // 3D extrusion shadow layers.
+              for (final dy in [3.5, 2.2])
+                Transform.translate(
+                  offset: Offset(0, dy),
+                  child: Text(
+                    widget.letters[pos],
+                    style: TextStyle(
+                      fontFamily: SvFonts.display,
+                      fontFamilyFallback: SvFonts.fallback,
+                      fontSize: 50,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFF6E3B00),
+                    ),
+                  ),
+                ),
+              ShaderMask(
+                shaderCallback: (rect) => LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: selected
+                      ? const [
+                          Color(0xFFFFF3C4),
+                          Color(0xFFFFC85C),
+                          Color(0xFFF08A24),
+                        ]
+                      : const [
+                          Color(0xFFFFE3AE),
+                          Color(0xFFF6B73C),
+                          Color(0xFFC97E14),
+                        ],
+                ).createShader(rect),
+                child: Text(
+                  widget.letters[pos],
+                  style: const TextStyle(
+                    fontFamily: SvFonts.display,
+                    fontFamilyFallback: SvFonts.fallback,
+                    fontSize: 50,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    shadows: [
+                      Shadow(color: Color(0x66000000), blurRadius: 5),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),

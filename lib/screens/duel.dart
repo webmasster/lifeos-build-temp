@@ -493,33 +493,36 @@ class _DuelScreenState extends State<DuelScreen> {
                   children: [
                     for (var i = 0; i < _letters.length; i++)
                       InkWell(
-                        onTap: () => setState(() {
-                          if (_selected.contains(i)) {
-                            _selected.remove(i);
-                          } else {
-                            _selected.add(i);
+                        onTap: () {
+                          setState(() {
+                            if (_selected.contains(i)) {
+                              _selected.remove(i);
+                            } else {
+                              _selected.add(i);
+                            }
+                          });
+                          // Fully automatic: valid word submits itself.
+                          if (_current.length >= 3 &&
+                              kDictionarySet.contains(_current)) {
+                            _submit();
                           }
-                        }),
+                        },
                         child: Container(
                           width: 58,
                           height: 58,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: AssetImage(
-                                _selected.contains(i)
-                                    ? 'assets/tiles/tile_gold.webp'
-                                    : 'assets/tiles/tile_wood.webp',
-                              ),
-                              fit: BoxFit.contain,
-                            ),
+                            shape: BoxShape.circle,
+                            color: _selected.contains(i)
+                                ? SvColors.gold.withValues(alpha: 0.35)
+                                : Colors.transparent,
                           ),
                           child: Text(
                             _letters[i],
                             style: const TextStyle(
                               fontSize: 25,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFFFFF3D6),
+                              color: Color(0xFFF6B73C),
                               shadows: [
                                 Shadow(color: Color(0x99000000), blurRadius: 3),
                               ],
@@ -530,20 +533,14 @@ class _DuelScreenState extends State<DuelScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _submit,
-                        child: const Text('ثبت واژه'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    OutlinedButton(
-                      onPressed: () => setState(_selected.clear),
-                      child: const Text('پاک کن'),
-                    ),
-                  ],
+                const Text(
+                  'واژه خودش ثبت می‌شود؛ دکمهٔ تأیید و پاک‌کردن نداریم',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: SvColors.inkSoft,
+                  ),
                 ),
               ] else ...[
                 if (_won != null) ...[

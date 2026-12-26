@@ -334,28 +334,15 @@ class _DailyScreenState extends State<DailyScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Tooltip(
-                        message: 'پاک کن',
-                        child: OutlinedButton(
-                          onPressed: _selected.isEmpty
-                              ? null
-                              : () => setState(() => _selected.removeLast()),
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(54, 54),
+                      const Expanded(
+                        child: Text(
+                          'واژه خودش ثبت می‌شود',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: SvColors.inkSoft,
                           ),
-                          child: const Icon(Icons.backspace_outlined, size: 23),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _selected.isEmpty ? null : _submit,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: SvColors.terra,
-                          ),
-                          icon: const Icon(Icons.check_rounded),
-                          label: const Text('ثبت واژه'),
                         ),
                       ),
                     ],
@@ -426,13 +413,18 @@ class _DailyScreenState extends State<DailyScreen> {
   Widget _tile(int trayPos) {
     final selected = _selected.contains(trayPos);
     return InkWell(
-      onTap: () => setState(() {
-        if (selected) {
-          _selected.remove(trayPos);
-        } else {
-          _selected.add(trayPos);
-        }
-      }),
+      onTap: () {
+        setState(() {
+          if (selected) {
+            _selected.remove(trayPos);
+          } else {
+            _selected.add(trayPos);
+          }
+        });
+        // Fully automatic: a formed dictionary word submits itself.
+        final word = normalizeFa(_currentWord);
+        if (word.length >= 3 && _dictionary.contains(word)) _submit();
+      },
       borderRadius: BorderRadius.circular(20),
       child: AnimatedScale(
         scale: selected ? 0.88 : 1.0,

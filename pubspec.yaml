@@ -52,6 +52,7 @@ flutter:
     - assets/characters/cat/
     - assets/audio/music/
     - assets/audio/sfx/
+    - assets/audio/voice/
   # Owner-supplied Persian fonts (2026-12-26): Sheed (display),
   # Pinar FD (UI/body, Farsi digits), Leila (story speech), Kaghaz
   # (special titles). Licence status: see README «فونت‌ها» — app

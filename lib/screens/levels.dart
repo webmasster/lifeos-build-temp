@@ -5,6 +5,7 @@ import '../data/hosts.dart';
 import '../data/story.dart';
 import '../game_logic.dart';
 import '../mascot.dart';
+import '../rig.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -97,9 +98,12 @@ class _LevelsScreenState extends State<LevelsScreen> {
                         Positioned(
                           left: 10,
                           bottom: 0,
-                          child: Image.asset(
-                            kChapterHosts[chapterIndex].sprite,
-                            height: 138,
+                          child: RiggedCharacter(
+                            config: rigHost(
+                              kChapterHosts[chapterIndex].sprite.split('/')[2],
+                            ),
+                            state: RigState.happy,
+                            height: 146,
                           ),
                         ),
                         Positioned(
