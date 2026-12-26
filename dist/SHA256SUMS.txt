@@ -1,0 +1,2 @@
+a54e662eb5f8241a250f7cc0dd10f2a381eae6413ee9b9c55e0e26f93515c3ad  life-os-1.6.0-bazaar-arm64-v8a.apk
+7e5653a79e560457f74a2e886fbcc89f0dca01080c370921a38548d104529e92  life-os-1.6.0-bazaar-armeabi-v7a.apk
