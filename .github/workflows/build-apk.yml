@@ -1,0 +1,54 @@
+name: Build APK (phone test)
+
+# Produces a debug-signed APK for phone testing, NOT a store release.
+# Store builds need the real signing key. Runs manually, or on push to
+# the safar-vazheha-apk branch (used when no API token is available to
+# dispatch). The built APK is also committed to the apk-out branch so
+# it can be fetched over SSH; both branches are deleted afterwards.
+on:
+  workflow_dispatch:
+  push:
+    branches: [safar-vazheha-apk]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Analyze and test
+        run: |
+          flutter analyze
+          flutter test
+      - name: Build debug APK (Bazaar flavor)
+        run: flutter build apk --debug --flavor bazaar --dart-define=STORE=bazaar
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: safar-vazheha-debug-apk
+          path: build/app/outputs/flutter-apk/app-bazaar-debug.apk
+          if-no-files-found: error
+      - name: Publish APK to apk-out branch
+        run: |
+          cp build/app/outputs/flutter-apk/app-bazaar-debug.apk /tmp/safar-vazheha-debug.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan apk-out
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/safar-vazheha-debug.apk ./safar-vazheha-debug.apk
+          sha256sum safar-vazheha-debug.apk > safar-vazheha-debug.apk.sha256
+          git add safar-vazheha-debug.apk safar-vazheha-debug.apk.sha256
+          git commit -m "debug APK build ${GITHUB_SHA}"
+          git push -f origin apk-out

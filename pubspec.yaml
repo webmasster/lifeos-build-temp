@@ -1,0 +1,91 @@
+name: safar_vazheha
+description: "سفر واژه‌ها — بازی کلمات فارسی؛ سفر در شهرهای ایران با واژه‌ها"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.5.5
+  flutter_tts: ^4.2.5
+  share_plus: ^12.0.2
+  audioplayers: ^6.7.1
+  audioplayers_web: ^5.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  # Original illustrated art generated for this game (assets/art-src holds
+  # the source sheets; tools/process_art.py builds assets/art).
+  assets:
+    - assets/art/
+    - assets/characters/rahi/
+    - assets/characters/naneh/
+    - assets/characters/osta/
+    - assets/characters/narrator/
+    - assets/characters/host_tehran/
+    - assets/characters/host_isfahan/
+    - assets/characters/host_shiraz/
+    - assets/characters/host_tabriz/
+    - assets/characters/host_mashhad/
+    - assets/characters/host_yazd/
+    - assets/environments/
+    - assets/backgrounds/
+    - assets/items/
+    - assets/frames/
+    - assets/tiles/
+    - assets/badges/
+    - assets/icons/
+    - assets/characters/camel/
+    - assets/characters/villain/
+    - assets/avatar/
+    - assets/characters/cat/
+    - assets/audio/music/
+    - assets/audio/sfx/
+  # Owner-supplied Persian fonts (2026-12-26): Sheed (display),
+  # Pinar FD (UI/body, Farsi digits), Leila (story speech), Kaghaz
+  # (special titles). Licence status: see README «فونت‌ها» — app
+  # embedding needs a digital-product licence tier; verify before
+  # commercial release. Noto files remain on disk as fallback source
+  # but are no longer bundled.
+  fonts:
+    - family: PinarFD
+      fonts:
+        - asset: assets/fonts/PinarFD-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PinarFD-Regular.ttf
+          weight: 500
+        - asset: assets/fonts/PinarFD-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PinarFD-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/PinarFD-ExtraBold.ttf
+          weight: 900
+    - family: Sheed
+      fonts:
+        - asset: assets/fonts/Sheed-Bold.otf
+          weight: 700
+        - asset: assets/fonts/Sheed-Black.otf
+          weight: 900
+    - family: Leila
+      fonts:
+        - asset: assets/fonts/Leila.ttf
+          weight: 400
+        - asset: assets/fonts/Leila.ttf
+          weight: 700
+    - family: Kaghaz
+      fonts:
+        - asset: assets/fonts/Kaghaz-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Kaghaz-Bold.ttf
+          weight: 900
