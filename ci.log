@@ -1,0 +1,252 @@
+Resolving dependencies...
+Downloading packages...
+  audioplayers 6.7.1 (6.8.1 available)
+  audioplayers_android 5.2.1 (5.3.0 available)
+  audioplayers_darwin 6.4.0 (6.5.0 available)
+  audioplayers_linux 4.2.1 (4.3.0 available)
+  audioplayers_platform_interface 7.1.1 (7.2.0 available)
+  audioplayers_web 5.2.1 (5.3.0 available)
+  audioplayers_windows 4.3.1 (4.4.1 available)
+  characters 1.4.0 (1.4.1 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+2 (0.4.1 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.1.2 (1.3.0 available)
+  jni_flutter 1.0.4+1 (1.1.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  lints 5.1.1 (6.1.0 available)
+  matcher 0.12.17 (0.12.20 available)
+  material_color_utilities 0.11.1 (0.13.1 available)
+  meta 1.16.0 (1.19.0 available)
+  package_config 2.2.0 (3.0.0 available)
+  path_provider 2.1.5 (2.1.7 available)
+  path_provider_android 2.3.1 (2.3.2 available)
+  path_provider_foundation 2.5.1 (2.6.1 available)
+  path_provider_linux 2.2.1 (2.2.3 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  platform 3.1.6 (3.2.0 available)
+  share_plus 12.0.2 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences 2.5.5 (2.5.6 available)
+  shared_preferences_android 2.4.23 (2.5.5 available)
+  shared_preferences_foundation 2.5.6 (2.6.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  synchronized 3.4.0 (3.6.1+3 available)
+  test_api 0.7.6 (0.7.16 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+Got dependencies!
+42 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing lifeos-build-temp...                                  
+No issues found! (ran in 13.2s)
+Resolving dependencies...
+Downloading packages...
+  audioplayers 6.7.1 (6.8.1 available)
+  audioplayers_android 5.2.1 (5.3.0 available)
+  audioplayers_darwin 6.4.0 (6.5.0 available)
+  audioplayers_linux 4.2.1 (4.3.0 available)
+  audioplayers_platform_interface 7.1.1 (7.2.0 available)
+  audioplayers_web 5.2.1 (5.3.0 available)
+  audioplayers_windows 4.3.1 (4.4.1 available)
+  characters 1.4.0 (1.4.1 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+2 (0.4.1 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.1.2 (1.3.0 available)
+  jni_flutter 1.0.4+1 (1.1.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  lints 5.1.1 (6.1.0 available)
+  matcher 0.12.17 (0.12.20 available)
+  material_color_utilities 0.11.1 (0.13.1 available)
+  meta 1.16.0 (1.19.0 available)
+  package_config 2.2.0 (3.0.0 available)
+  path_provider 2.1.5 (2.1.7 available)
+  path_provider_android 2.3.1 (2.3.2 available)
+  path_provider_foundation 2.5.1 (2.6.1 available)
+  path_provider_linux 2.2.1 (2.2.3 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  platform 3.1.6 (3.2.0 available)
+  share_plus 12.0.2 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences 2.5.5 (2.5.6 available)
+  shared_preferences_android 2.4.23 (2.5.5 available)
+  shared_preferences_foundation 2.5.6 (2.6.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  synchronized 3.4.0 (3.6.1+3 available)
+  test_api 0.7.6 (0.7.16 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+Got dependencies!
+42 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: shareable moments every event has common and rare lines
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: shareable moments rare selection is uncommon but reachable
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: shareable moments share card caption has game name and hashtag, no personal data
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: shareable moments moments gallery persists and dedupes
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: achievements catalog at least 24, unique ids, seven categories, no purchase/ad
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: achievements state unlock grants reward exactly once and queues toast
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: achievements state progress counting for words and economy
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: achievements state achievements and stats persist across reload
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: achievements state secret and hidden achievements follow hidden progress
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: story six chapters, beats, cliffhangers, lore, fragments
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: story story pieces unlock in order
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/achievements_story_test.dart: story story seen persists
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/comedy_audio_test.dart: cat sprites and original audio assets exist
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/comedy_audio_test.dart: comedy duo has catchphrases and alternating banter
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/comedy_audio_test.dart: audio settings persist in game state
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/hidden_test.dart: hidden content data one secret word per chapter, constructible, not a target
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/hidden_test.dart: hidden content data one hidden level per chapter, fully valid
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/hidden_test.dart: hidden content data treasury extras exist across the game and never duplicate targets
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/hidden_test.dart: hidden content state extra word pays once only, persists across reload
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/comedy_audio_test.dart: cat-camel banter card renders and advances on tap
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/hidden_test.dart: hidden content state secret word pays once, unlocks hidden level, persists
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/hidden_test.dart: hidden content state hidden level first completion pays more, replay cannot farm
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/hidden_test.dart: hidden content state daily secret pays once per day
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: Persian viseme mapping bilabials close the mouth: م ب پ
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: Persian viseme mapping open vowels open the jaw: ا آ
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: Persian viseme mapping و rounds the lips
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: Persian viseme mapping teeth sounds spread the lips: س ز ی
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: Persian viseme mapping other consonants are slight-open
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: Persian viseme mapping at least five distinct mouth shapes exist
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: viseme timeline mouth closes at punctuation
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: viseme timeline mouth closes into a smile at line end
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: viseme timeline mouth opens for ا and rounds for و inside a word
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: viseme timeline timing is monotonic and covers the whole line
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/lipsync_test.dart: viseme timeline shapes interpolate smoothly, never snap
+::group::✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/speaking_portrait_debug_test.dart: viseme image changes while speaking
+SEEN ASSETS: {assets/characters/rahi/portrait.webp, assets/characters/rahi/mouth_slight.webp, assets/characters/rahi/mouth_open.webp, assets/characters/rahi/mouth_closed.webp, assets/characters/rahi/mouth_teeth.webp, assets/characters/rahi/mouth_round.webp, assets/characters/rahi/blink.webp}
+::endgroup::
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: normalizeFa unifies Arabic variants
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: normalizeFa removes ZWNJ and tatweel
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: isConstructible respects letter counts
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: isConstructible works across normalized variants
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: scoring longer words pay more
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: scoring stars by hints
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: faNum Persian digits with separator
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: daily same day same letters, deterministic
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: daily streak logic
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: monetization honesty not-configured services never fake success
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: monetization honesty interstitial policy caps and respects remove-ads
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/game_logic_test.dart: monetization honesty shop SKUs are unique and complete
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/levels_test.dart: levels has 100 levels
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/levels_test.dart: levels chapters cover all levels exactly once
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/levels_test.dart: levels every target and extra is constructible from level letters
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/levels_test.dart: levels no duplicate targets, targets are 3+ letters, sane counts
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/levels_test.dart: levels all level words exist in the dictionary
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/levels_test.dart: levels difficulty does not collapse: later chapters use longer letters
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/splash_frames_test.dart: render splash frames
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/v3_presentation_test.dart: v3 font system: Sheed display, Pinar body, Leila story
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/v3_presentation_test.dart: story scene: hero speaker in scene + speech bubble, no bottom dialogue box
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/v3_presentation_test.dart: daily shows Jalali calendar with star progress
+::group::❌ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart: home shows title, journey map and mascot (failed)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "Mascot": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart:45:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart line 45
+The test description was:
+  home shows title, journey map and mascot
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Test failed. See exception logs above.
+The test description was: home shows title, journey map and mascot
+
+::endgroup::
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/v3_presentation_test.dart: avatar creator composes parts and persists choices
+::group::✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart: gameplay: tapping letters builds a word and submit works
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'letter-tile-4'>]: [
+  AnimatedScale-[<'letter-tile-4'>](duration: 170ms, scale: 1.0, state: _AnimatedScaleState#1a5ea(ticker inactive)),
+]" derived an Offset (Offset(111.3, 544.9)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderTransform#2bb85 relayoutBoundary=up2
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#d9e3e(TextSpan(debugLabel: ((englishLike bodyMedium 2021).merge((blackMountainView bodyMedium).apply)).merge(unknown), inherit: false, color: Color(alpha: 1.0000, red: 1.0000, green: 0.9647, blue: 0.8627, colorSpace: ColorSpace.sRGB), family: Sheed, familyFallback: [PinarFD], size: 30.0, weight: 900, letterSpacing: 0.3, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, "م")), RenderParagraph#543cd@Offset(15.1, 21.5), RenderStack#e58b8@Offset(15.1, 21.5), RenderPositionedBox#1c827@Offset(31.0, 31.0), RenderPadding#551c5@Offset(31.0, 31.0), RenderDecoratedBox#2709e@Offset(31.0, 31.0), RenderConstrainedBox#a8508@Offset(31.0, 31.0), RenderSemanticsAnnotations#f8ba6@Offset(31.0, 31.0), RenderStack#3b269@Offset(48.3, 104.8), RenderPointerListener#a7a83@Offset(48.3, 104.8), RenderSemanticsGestureHandler#c9c6c@Offset(48.3, 104.8), RenderConstrainedBox#9a79f@Offset(48.3, 104.8), RenderPositionedBox#37c04@Offset(91.3, 104.8), RenderStack#2f373@Offset(91.3, 104.8), RenderOpacity#e93d7@Offset(91.3, 104.8), RenderFlex#6f981@Offset(91.3, 162.9), RenderPadding#9e557@Offset(111.3, 176.9), RenderDecoratedBox#bd8be@Offset(111.3, 176.9), RenderFlex#aafd0@Offset(111.3, 488.9), RenderPadding#f8971@Offset(111.3, 488.9), RenderStack#04437@Offset(111.3, 488.9), RenderCustomMultiChildLayoutBox#6ded3@Offset(111.3, 544.9), _RenderInkFeatures#68702@Offset(111.3, 544.9), RenderPhysicalModel#59f48@Offset(111.3, 544.9), RenderSemanticsAnnotations#317b7@Offset(111.3, 544.9), RenderRepaintBoundary#c576f@Offset(111.3, 544.9), RenderIgnorePointer#5b58f@Offset(111.3, 544.9), _RenderSnapshotWidget#2c7e9@Offset(111.3, 544.9), _RenderSnapshotWidget#6c316@Offset(111.3, 544.9), _RenderSnapshotWidget#d6239@Offset(111.3, 544.9), _RenderSnapshotWidget#47eac@Offset(111.3, 544.9), RenderRepaintBoundary#3c330@Offset(111.3, 544.9), RenderSemanticsAnnotations#851bc@Offset(111.3, 544.9), RenderOffstage#8b642@Offset(111.3, 544.9), RenderSemanticsAnnotations#79232@Offset(111.3, 544.9), _RenderTheater#3a645@Offset(111.3, 544.9), RenderAbsorbPointer#b48d3@Offset(111.3, 544.9), RenderPointerListener#ac97f@Offset(111.3, 544.9), RenderSemanticsAnnotations#8aa5e@Offset(111.3, 544.9), RenderCustomPaint#33bdf@Offset(111.3, 544.9), RenderSemanticsAnnotations#96262@Offset(111.3, 544.9), RenderSemanticsAnnotations#c54af@Offset(111.3, 544.9), RenderTapRegionSurface#35f57@Offset(111.3, 544.9), RenderSemanticsAnnotations#c89f7@Offset(111.3, 544.9), RenderSemanticsAnnotations#8fb09@Offset(111.3, 544.9), RenderSemanticsAnnotations#041a4@Offset(111.3, 544.9), HitTestEntry<HitTestTarget>#371fd(_ReusableRenderView#5ba34), HitTestEntry<HitTestTarget>#2e0aa(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2077:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1861:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1041:7)
+#3      main.<anonymous closure> (file:///home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart:88:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'letter-tile-2'>]: [
+  AnimatedScale-[<'letter-tile-2'>](duration: 170ms, scale: 1.0, state: _AnimatedScaleState#cf99e(ticker inactive)),
+]" derived an Offset (Offset(246.7, 639.6)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderTransform#ad1b9 relayoutBoundary=up2
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#65d3d(TextSpan(debugLabel: ((englishLike bodyMedium 2021).merge((blackMountainView bodyMedium).apply)).merge(unknown), inherit: false, color: Color(alpha: 1.0000, red: 1.0000, green: 0.9647, blue: 0.8627, colorSpace: ColorSpace.sRGB), family: Sheed, familyFallback: [PinarFD], size: 30.0, weight: 900, letterSpacing: 0.3, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, "ا")), RenderParagraph#3598c@Offset(15.1, 21.5), RenderStack#d0948@Offset(15.1, 21.5), RenderPositionedBox#63176@Offset(31.0, 31.0), RenderPadding#e360f@Offset(31.0, 31.0), RenderDecoratedBox#255c4@Offset(31.0, 31.0), RenderConstrainedBox#57acf@Offset(31.0, 31.0), RenderSemanticsAnnotations#5bac0@Offset(31.0, 31.0), RenderStack#3b269@Offset(183.7, 203.2), RenderPointerListener#a7a83@Offset(183.7, 203.2), RenderSemanticsGestureHandler#c9c6c@Offset(183.7, 203.2), RenderConstrainedBox#9a79f@Offset(183.7, 203.2), RenderPositionedBox#37c04@Offset(226.7, 203.2), RenderStack#2f373@Offset(226.7, 203.2), RenderOpacity#e93d7@Offset(226.7, 203.2), RenderFlex#6f981@Offset(226.7, 257.6), RenderPadding#9e557@Offset(246.7, 271.6), RenderDecoratedBox#bd8be@Offset(246.7, 271.6), RenderFlex#aafd0@Offset(246.7, 583.6), RenderPadding#f8971@Offset(246.7, 583.6), RenderStack#04437@Offset(246.7, 583.6), RenderCustomMultiChildLayoutBox#6ded3@Offset(246.7, 639.6), _RenderInkFeatures#68702@Offset(246.7, 639.6), RenderPhysicalModel#59f48@Offset(246.7, 639.6), RenderSemanticsAnnotations#317b7@Offset(246.7, 639.6), RenderRepaintBoundary#c576f@Offset(246.7, 639.6), RenderIgnorePointer#5b58f@Offset(246.7, 639.6), _RenderSnapshotWidget#2c7e9@Offset(246.7, 639.6), _RenderSnapshotWidget#6c316@Offset(246.7, 639.6), _RenderSnapshotWidget#d6239@Offset(246.7, 639.6), _RenderSnapshotWidget#47eac@Offset(246.7, 639.6), RenderRepaintBoundary#3c330@Offset(246.7, 639.6), RenderSemanticsAnnotations#851bc@Offset(246.7, 639.6), RenderOffstage#8b642@Offset(246.7, 639.6), RenderSemanticsAnnotations#79232@Offset(246.7, 639.6), _RenderTheater#3a645@Offset(246.7, 639.6), RenderAbsorbPointer#b48d3@Offset(246.7, 639.6), RenderPointerListener#ac97f@Offset(246.7, 639.6), RenderSemanticsAnnotations#8aa5e@Offset(246.7, 639.6), RenderCustomPaint#33bdf@Offset(246.7, 639.6), RenderSemanticsAnnotations#96262@Offset(246.7, 639.6), RenderSemanticsAnnotations#c54af@Offset(246.7, 639.6), RenderTapRegionSurface#35f57@Offset(246.7, 639.6), RenderSemanticsAnnotations#c89f7@Offset(246.7, 639.6), RenderSemanticsAnnotations#8fb09@Offset(246.7, 639.6), RenderSemanticsAnnotations#041a4@Offset(246.7, 639.6), HitTestEntry<HitTestTarget>#b0681(_ReusableRenderView#5ba34), HitTestEntry<HitTestTarget>#baf05(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2077:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1861:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1041:7)
+#3      main.<anonymous closure> (file:///home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart:88:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'letter-tile-0'>]: [
+  AnimatedScale-[<'letter-tile-0'>](duration: 170ms, scale: 1.0, state: _AnimatedScaleState#1cab1(ticker inactive)),
+]" derived an Offset (Offset(195.0, 482.3)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderTransform#7c104 relayoutBoundary=up2
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#e4626(TextSpan(debugLabel: ((englishLike bodyMedium 2021).merge((blackMountainView bodyMedium).apply)).merge(unknown), inherit: false, color: Color(alpha: 1.0000, red: 1.0000, green: 0.9647, blue: 0.8627, colorSpace: ColorSpace.sRGB), family: Sheed, familyFallback: [PinarFD], size: 30.0, weight: 900, letterSpacing: 0.3, baseline: alphabetic, height: 1.4x, leadingDistribution: even, decoration: Color(alpha: 1.0000, red: 0.1137, green: 0.1059, blue: 0.1255, colorSpace: ColorSpace.sRGB) TextDecoration.none, "ر")), RenderParagraph#7e00e@Offset(15.1, 21.5), RenderStack#69bc5@Offset(15.1, 21.5), RenderPositionedBox#fe846@Offset(31.0, 31.0), RenderPadding#32035@Offset(31.0, 31.0), RenderDecoratedBox#733bf@Offset(31.0, 31.0), RenderConstrainedBox#f3e6d@Offset(31.0, 31.0), RenderSemanticsAnnotations#4080e@Offset(31.0, 31.0), RenderStack#3b269@Offset(132.0, 44.0), RenderPointerListener#a7a83@Offset(132.0, 44.0), RenderSemanticsGestureHandler#c9c6c@Offset(132.0, 44.0), RenderConstrainedBox#9a79f@Offset(132.0, 44.0), RenderPositionedBox#37c04@Offset(175.0, 44.0), RenderStack#2f373@Offset(175.0, 44.0), RenderOpacity#e93d7@Offset(175.0, 44.0), RenderFlex#6f981@Offset(175.0, 100.3), RenderPadding#9e557@Offset(195.0, 114.3), RenderDecoratedBox#bd8be@Offset(195.0, 114.3), RenderFlex#aafd0@Offset(195.0, 426.3), RenderPadding#f8971@Offset(195.0, 426.3), RenderStack#04437@Offset(195.0, 426.3), RenderCustomMultiChildLayoutBox#6ded3@Offset(195.0, 482.3), _RenderInkFeatures#68702@Offset(195.0, 482.3), RenderPhysicalModel#59f48@Offset(195.0, 482.3), RenderSemanticsAnnotations#317b7@Offset(195.0, 482.3), RenderRepaintBoundary#c576f@Offset(195.0, 482.3), RenderIgnorePointer#5b58f@Offset(195.0, 482.3), _RenderSnapshotWidget#2c7e9@Offset(195.0, 482.3), _RenderSnapshotWidget#6c316@Offset(195.0, 482.3), _RenderSnapshotWidget#d6239@Offset(195.0, 482.3), _RenderSnapshotWidget#47eac@Offset(195.0, 482.3), RenderRepaintBoundary#3c330@Offset(195.0, 482.3), RenderSemanticsAnnotations#851bc@Offset(195.0, 482.3), RenderOffstage#8b642@Offset(195.0, 482.3), RenderSemanticsAnnotations#79232@Offset(195.0, 482.3), _RenderTheater#3a645@Offset(195.0, 482.3), RenderAbsorbPointer#b48d3@Offset(195.0, 482.3), RenderPointerListener#ac97f@Offset(195.0, 482.3), RenderSemanticsAnnotations#8aa5e@Offset(195.0, 482.3), RenderCustomPaint#33bdf@Offset(195.0, 482.3), RenderSemanticsAnnotations#96262@Offset(195.0, 482.3), RenderSemanticsAnnotations#c54af@Offset(195.0, 482.3), RenderTapRegionSurface#35f57@Offset(195.0, 482.3), RenderSemanticsAnnotations#c89f7@Offset(195.0, 482.3), RenderSemanticsAnnotations#8fb09@Offset(195.0, 482.3), RenderSemanticsAnnotations#041a4@Offset(195.0, 482.3), HitTestEntry<HitTestTarget>#9a0bd(_ReusableRenderView#5ba34), HitTestEntry<HitTestTarget>#913ed(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2077:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1861:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1041:7)
+#3      main.<anonymous closure> (file:///home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart:88:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+::endgroup::
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/widget_test.dart: mascot renders in every mood without exceptions
+✅ /home/runner/work/lifeos-build-temp/lifeos-build-temp/test/speaking_frames_test.dart: render talking frames
+
+::error::61 tests passed, 1 failed.
