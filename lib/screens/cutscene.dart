@@ -198,7 +198,7 @@ class _CutsceneScreenState extends State<CutsceneScreen> {
       }
     }
     final listeners = stage.where((s) => s != _panel.speaker).toList();
-    final heroSize = (size.height * 0.34).clamp(240.0, 320.0);
+    final heroSize = (size.height * 0.33).clamp(240.0, 320.0);
     return Scaffold(
       backgroundColor: const Color(0xFF10201E),
       body: GestureDetector(
@@ -308,7 +308,7 @@ class _CutsceneScreenState extends State<CutsceneScreen> {
                     ),
                   ),
                   // Push the bubble down toward the speaker's head.
-                  SizedBox(height: size.height * 0.09),
+                  SizedBox(height: size.height * 0.065),
                   // Speech bubble above the speaker's head.
                   AnimatedOpacity(
                     duration: const Duration(milliseconds: 420),
