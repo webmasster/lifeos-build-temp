@@ -522,6 +522,22 @@ class _ToonPainter extends CustomPainter {
     ..color = c
     ..isAntiAlias = true;
 
+  // Tidy soft outline (owner: cleaner/neater characters 2026-12-26).
+  Paint _grad(Color a, Color b, Rect r) => Paint()
+    ..shader = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [a, b],
+    ).createShader(r)
+    ..isAntiAlias = true;
+
+  Paint _o(Color c, double u) => Paint()
+    ..color = c.withValues(alpha: 0.35)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.9 * u
+    ..strokeJoin = StrokeJoin.round
+    ..isAntiAlias = true;
+
   @override
   void paint(Canvas canvas, Size size) {
     final h = size.height;
@@ -628,24 +644,34 @@ class _ToonPainter extends CustomPainter {
     // Upper arm sleeve.
     final sleeve = Path()
       ..moveTo(-5.8 * u, -2 * u)
-      ..quadraticBezierTo(0, -6.8 * u, 5.8 * u, -2 * u)
-      ..lineTo(4.4 * u, 13 * u)
-      ..quadraticBezierTo(0, 16 * u, -4.4 * u, 13 * u)
+      ..quadraticBezierTo(0, -7.2 * u, 5.8 * u, -2 * u)
+      ..quadraticBezierTo(5.6 * u, 6 * u, 4.4 * u, 13 * u)
+      ..quadraticBezierTo(0, 16.2 * u, -4.4 * u, 13 * u)
+      ..quadraticBezierTo(-5.6 * u, 6 * u, -5.8 * u, -2 * u)
       ..close();
     c.drawPath(sleeve, _f(back ? d.robeShade : d.robe));
+    c.drawPath(sleeve, _o(d.robeShade, u));
     // Forearm: bends at the elbow toward the body/face.
     c.save();
     c.translate(0, 13.5 * u);
     c.rotate(side * elbow);
     final fore = Path()
       ..moveTo(-4.2 * u, -1 * u)
-      ..lineTo(4.2 * u, -1 * u)
-      ..lineTo(3.4 * u, 10.5 * u)
-      ..quadraticBezierTo(0, 13 * u, -3.4 * u, 10.5 * u)
+      ..quadraticBezierTo(0, -2.6 * u, 4.2 * u, -1 * u)
+      ..quadraticBezierTo(4.1 * u, 5 * u, 3.4 * u, 10.5 * u)
+      ..quadraticBezierTo(0, 13.2 * u, -3.4 * u, 10.5 * u)
+      ..quadraticBezierTo(-4.1 * u, 5 * u, -4.2 * u, -1 * u)
       ..close();
     c.drawPath(fore, _f(back ? d.robeShade : d.robe));
-    // Cuff.
-    c.drawRect(Rect.fromLTWH(-3.6 * u, 8.6 * u, 7.2 * u, 3.2 * u), _f(d.sash));
+    c.drawPath(fore, _o(d.robeShade, u));
+    // Rounded cuff.
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(-3.7 * u, 8.4 * u, 7.4 * u, 3.6 * u),
+        Radius.circular(1.8 * u),
+      ),
+      _f(d.sash),
+    );
     // Hand: palm + finger bumps + thumb (gesture-readable).
     c.drawCircle(Offset(0, 15.5 * u), 4.4 * u, _f(d.skin));
     for (var i = -1; i <= 1; i++) {
@@ -670,7 +696,15 @@ class _ToonPainter extends CustomPainter {
       ..quadraticBezierTo(0, -10.5 * u, -19.5 * u * bw, -15 * u)
       ..quadraticBezierTo(-20 * u * bw, -34 * u, -15 * u * bw, -54 * u)
       ..close();
-    c.drawPath(body, _f(d.robe));
+    c.drawPath(
+      body,
+      _grad(
+        Color.lerp(d.robe, Colors.white, 0.16)!,
+        d.robeShade,
+        Rect.fromLTWH(-20 * u * bw, -60 * u, 40 * u * bw, 52 * u),
+      ),
+    );
+    c.drawPath(body, _o(d.robeShade, u));
     // Side shade for roundness.
     c.save();
     c.clipPath(body);
@@ -732,10 +766,16 @@ class _ToonPainter extends CustomPainter {
       ..close();
     c.drawPath(collar, _f(d.sash));
     // Sash band + knot + tails (follow-through sway).
-    c.drawRect(
-      Rect.fromLTWH(-18.6 * u * bw, -33 * u, 37.2 * u * bw, 6.4 * u),
+    c.save();
+    c.clipPath(body);
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(-19 * u * bw, -33.2 * u, 38 * u * bw, 6.8 * u),
+        Radius.circular(3.4 * u),
+      ),
       _f(d.sash),
     );
+    c.restore();
     c.drawCircle(Offset(9 * u * bw, -29.8 * u), 3.6 * u, _f(d.sash));
     final sway = math.sin(pose.tilt * 22) * 1.6 * u;
     for (final s in [-1, 1]) {
@@ -799,7 +839,15 @@ class _ToonPainter extends CustomPainter {
       width: hr * 2,
       height: hr * 2.08,
     );
-    c.drawOval(faceRect, _f(d.skin));
+    c.drawOval(
+      faceRect,
+      _grad(
+        Color.lerp(d.skin, Colors.white, 0.22)!,
+        Color.lerp(d.skin, const Color(0xFFC97E4E), 0.28)!,
+        faceRect,
+      ),
+    );
+    c.drawOval(faceRect, _o(const Color(0xFFC97E4E), u));
     // Soft cheek shade + blush.
     for (final s in [-1, 1]) {
       c.drawOval(
@@ -998,14 +1046,37 @@ class _ToonPainter extends CustomPainter {
         final py = eyeY + p.gazeY * hr * 0.09;
         c.drawCircle(
           Offset(px, py),
-          hr * 0.155,
-          _f(villain ? const Color(0xFF3EC6C6) : const Color(0xFF4A2C17)),
+          hr * 0.17,
+          _f(villain ? const Color(0xFF3EC6C6) : const Color(0xFF6B3F1D)),
+        );
+        c.drawCircle(
+          Offset(px, py),
+          hr * 0.125,
+          _f(villain ? const Color(0xFF1E8E8E) : const Color(0xFF3E2410)),
         );
         c.drawCircle(Offset(px, py), hr * 0.085, _f(const Color(0xFF1A1008)));
         c.drawCircle(
-          Offset(px + hr * 0.05, py - hr * 0.06),
-          hr * 0.045,
+          Offset(px + hr * 0.055, py - hr * 0.065),
+          hr * 0.052,
           _f(Colors.white),
+        );
+        c.drawCircle(
+          Offset(px - hr * 0.045, py + hr * 0.05),
+          hr * 0.026,
+          _f(Colors.white.withValues(alpha: 0.85)),
+        );
+        // Upper lash line.
+        final lash = Path()
+          ..moveTo(ex - ew / 2, eyeY - eh * 0.18)
+          ..quadraticBezierTo(ex, eyeY - eh * 0.62, ex + ew / 2, eyeY - eh * 0.18);
+        c.drawPath(
+          lash,
+          Paint()
+            ..color = const Color(0xFF3E2410)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = hr * 0.055
+            ..strokeCap = StrokeCap.round
+            ..isAntiAlias = true,
         );
       } else {
         final lid = Path()
@@ -1459,6 +1530,14 @@ class _AnimalPainter extends CustomPainter {
     ..color = c
     ..isAntiAlias = true;
 
+  // Tidy soft outline (owner: cleaner/neater characters 2026-12-26).
+  Paint _o(Color c, double u) => Paint()
+    ..color = c.withValues(alpha: 0.35)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.9 * u
+    ..strokeJoin = StrokeJoin.round
+    ..isAntiAlias = true;
+
   @override
   void paint(Canvas canvas, Size size) {
     final h = size.height;
@@ -1545,6 +1624,7 @@ class _AnimalPainter extends CustomPainter {
       height: 52 * u,
     );
     c.drawOval(body, _f(fur));
+    c.drawOval(body, _o(fur, u));
     c.drawOval(
       Rect.fromCenter(center: Offset(2 * u, -34 * u), width: 56 * u, height: 34 * u),
       _f(cream),

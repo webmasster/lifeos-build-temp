@@ -22,18 +22,20 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 # Per-speaker voice casting (original lines, neural fa-IR voices).
 CAST = {
-    "راوی": ("fa-IR-FaridNeural", "-4%", "-6Hz"),
-    "رهی": ("fa-IR-FaridNeural", "+6%", "+28Hz"),
-    "ننه‌قصه": ("fa-IR-DilaraNeural", "-6%", "-18Hz"),
-    "اوستا": ("fa-IR-FaridNeural", "+2%", "-22Hz"),
-    "برزو": ("fa-IR-FaridNeural", "+8%", "-10Hz"),
-    "کمال": ("fa-IR-FaridNeural", "-2%", "+6Hz"),
-    "گل‌محمد": ("fa-IR-FaridNeural", "+4%", "+18Hz"),
-    "رضا": ("fa-IR-FaridNeural", "-2%", "-8Hz"),
-    "مش‌حسن": ("fa-IR-FaridNeural", "-8%", "-12Hz"),
-    "یزدان": ("fa-IR-FaridNeural", "+2%", "+10Hz"),
+    # Gentle, human ranges only: extreme pitch shifts sounded robotic
+    # (owner verdict 2026-12-26 19:43). Conversational rates.
+    "راوی": ("fa-IR-FaridNeural", "-6%", "-4Hz"),
+    "رهی": ("fa-IR-FaridNeural", "+2%", "+14Hz"),
+    "ننه‌قصه": ("fa-IR-DilaraNeural", "-4%", "-8Hz"),
+    "اوستا": ("fa-IR-FaridNeural", "+0%", "-12Hz"),
+    "برزو": ("fa-IR-FaridNeural", "+3%", "-5Hz"),
+    "کمال": ("fa-IR-FaridNeural", "-2%", "+3Hz"),
+    "گل‌محمد": ("fa-IR-FaridNeural", "+1%", "+9Hz"),
+    "رضا": ("fa-IR-FaridNeural", "-2%", "-4Hz"),
+    "مش‌حسن": ("fa-IR-FaridNeural", "-6%", "-7Hz"),
+    "یزدان": ("fa-IR-FaridNeural", "+0%", "+5Hz"),
 }
-DEFAULT = ("fa-IR-FaridNeural", "0%", "0Hz")
+DEFAULT = ("fa-IR-FaridNeural", "+0%", "0Hz")
 
 
 def dart_strings(path):
@@ -61,6 +63,21 @@ def collect():
     return lines
 
 
+def shape(text):
+    """Punctuation shaping so neural voice breathes like speech:
+    pauses at clauses, emphasis kept, no flat run-on delivery."""
+    s = text.strip()
+    s = s.replace("...", "…").replace("..", "…")
+    s = re.sub(r"\s+", " ", s)
+    # Clause pauses before conjunctions in long lines.
+    if len(s) > 55:
+        s = re.sub(r"\s+(اما|ولی|چون|پس|و بعد|تا اینکه)\s+", r"، \1 ", s)
+    s = s.replace("؛", "،")
+    if s and s[-1] not in ".؟!…":
+        s += "."
+    return s
+
+
 async def synth(text, speaker):
     voice, rate, pitch = CAST.get(speaker, DEFAULT)
     digest = hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
@@ -73,7 +90,7 @@ async def synth(text, speaker):
         if meta_path.exists():
             meta = json.loads(meta_path.read_text())
             return fname, meta["duration_ms"], meta["words"]
-    communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary='WordBoundary')
+    communicate = edge_tts.Communicate(shape(text), voice, rate=rate, pitch=pitch, boundary='WordBoundary')
     audio = bytearray()
     async for chunk in communicate.stream():
         if chunk["type"] == "audio":
