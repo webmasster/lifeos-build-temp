@@ -31,8 +31,20 @@ jobs:
         run: flutter pub get
       - name: Analyze and test
         run: |
-          flutter analyze
-          flutter test
+          set -o pipefail
+          flutter analyze 2>&1 | tee /tmp/ci.log
+          flutter test 2>&1 | tee -a /tmp/ci.log
+      - name: Publish CI log on failure
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan apk-out
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/ci.log ./ci.log || echo "no log" > ci.log
+          git add ci.log
+          git commit -m "CI failure log ${GITHUB_SHA}"
+          git push -f origin apk-out
       - name: Build debug APK (Bazaar flavor)
         run: flutter build apk --debug --flavor bazaar --dart-define=STORE=bazaar
       - name: Upload APK
